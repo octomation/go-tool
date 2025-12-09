@@ -33,8 +33,10 @@ on:
         required: true
 
 concurrency:
-  group: docs
-  cancel-in-progress: true
+  group: docs-${{ github.ref }}
+  # a deployment from main runs to the end; a newer run waits and the runs
+  # queued in between are dropped; other refs only build, so they cancel
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build:
@@ -58,14 +60,14 @@ jobs:
       - name: Install dependencies
         run: ./Taskfile docs npm ci
       - name: Set up GitHub Pages
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: pages
         uses: actions/configure-pages@v6.0.0
 
-      # pull requests only build: they take the address the site is served at
+      # other refs only build: they take the address the site is served at
       # from the Pages configuration without setting Pages up
       - name: Resolve the site URL
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -88,8 +90,8 @@ jobs:
   deploy:
     name: Deploying
     needs: [ build ]
-    # the github-pages environment refuses pull requests; they only build
-    if: github.event_name != 'pull_request'
+    # the github-pages environment accepts main only; other refs only build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
