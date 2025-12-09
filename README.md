@@ -67,9 +67,9 @@ For more details please visit [the page](https://egg.octolab.org/).
   <summary>Work with Docker</summary>
 
 ```bash
-$ make go-1.19 # or go-1.20, etc.
+$ make go-1.26 # or go-1.27, etc.
 /src# make go-env 2>/dev/null | grep GOVERSION
-# GOVERSION:   1.19.10
+# GOVERSION:   1.26.12
 /src# make test
 ```
 

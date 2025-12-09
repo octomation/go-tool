@@ -1,6 +1,6 @@
 module go.octolab.org/template/tool
 
-go 1.20
+go 1.26.0
 
 require (
 	github.com/fatih/color v1.16.0
