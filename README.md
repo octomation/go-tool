@@ -40,7 +40,7 @@ $ run docs # === `run docs install -- build -- start`
 $ run docs npm ci
 $ run docs npm i nextra@latest
 
-$ run tools go generate tools.go
+$ run tools go install tool
 $ run tools golangci-lint --version -- mockgen --version
 $ run which goimports golangci-lint govulncheck mockgen
 ```
@@ -133,15 +133,13 @@ or if you find an issue, [report it][action.issue] first.
 2. [Makefiles](https://makefiles.octolab.org/).
 3. [Taskfiles](https://taskfiles.octolab.org/).
 4. [Go tools][egg]: [mockgen][], [golangci-lint][],
-[goreleaser][], [godownloader][], [goimports][], [govulncheck][].
+[goimports][], [govulncheck][].
 
 [egg]:              https://egg.octolab.org/
 [mockgen]:          https://github.com/golang/mock
 [govulncheck]:      https://github.com/golang/vuln
-[goreleaser]:       https://github.com/goreleaser/goreleaser
-[godownloader]:     https://godownloader.octolab.org/
-[goimports]:        https://goimports.octolab.org/
-[golangci-lint]:    https://golangci-lint.octolab.org/
+[goimports]:        https://pkg.go.dev/golang.org/x/tools/cmd/goimports
+[golangci-lint]:    https://golangci-lint.run/
 
 ### Optional
 
@@ -230,12 +228,6 @@ $ source <(tool completion)
 
 - https://github.com/octomation/goimports-action
 - https://github.com/octomation/settings-action
-
-#### Custom forks
-
-- https://github.com/kamilsk/go-tools
-- https://github.com/kamilsk/godownloader
-- https://github.com/kamilsk/golangci-lint
 
 ### Output
 
