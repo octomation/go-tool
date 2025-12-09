@@ -24,10 +24,19 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Set up Go environment
         uses: actions/setup-go@v7.1.0
-        with: { go-version: 1.27.x, cache-dependency-path: tools/go.sum, check-latest: true }
+        with:
+          go-version: 1.27.x
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+          check-latest: true
 
-      - name: Run fast check and tests
-        run: make fast-check test
+      # govulncheck comes from the tools module; a vulnerability in a tool
+      # fails the tools workflow, not a release, so go-tools-check stays out
+      - name: Install tools for release checks
+        run: make tools
+      - name: Run the release checks and tests
+        run: make go-check go-deps-check go-deps-tidy go-generate git-check test
       # the release uses github.token; the Formula goes to octolab/homebrew-tap
       # with a token of the OctoLab Releaser App scoped to the tap (as indexit);
       # minted whenever the release step runs, so a real release always has it
