@@ -114,22 +114,9 @@ jobs:
       OCTOLAB_RELEASER_KEY: ${{ secrets.OCTOLAB_RELEASER_KEY }}
     if: startsWith(github.ref, 'refs/tags/v')
 
-  report:
-    name: Reporting
-    needs: [ test ]
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Fetch code coverage report
-        uses: actions/download-artifact@v8.0.2
-        with: { name: code-coverage-report }
-      - name: Send code coverage report to Codecov
-        uses: codecov/codecov-action@v3.1.4
-        with: { files: c.out }
-
   notify:
     name: Notifying
-    needs: [ lint, report ]
+    needs: [ lint, test ]
     runs-on: ubuntu-latest
     if: github.event_name != 'pull_request'
       && (failure() || success())
