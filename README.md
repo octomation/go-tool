@@ -136,7 +136,7 @@ or if you find an issue, [report it][action.issue] first.
 [goimports][], [govulncheck][].
 
 [egg]:              https://egg.octolab.org/
-[mockgen]:          https://github.com/golang/mock
+[mockgen]:          https://github.com/uber-go/mock
 [govulncheck]:      https://github.com/golang/vuln
 [goimports]:        https://pkg.go.dev/golang.org/x/tools/cmd/goimports
 [golangci-lint]:    https://golangci-lint.run/

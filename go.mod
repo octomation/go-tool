@@ -4,12 +4,12 @@ go 1.26.0
 
 require (
 	github.com/fatih/color v1.19.0
-	github.com/golang/mock v1.6.0
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
 	go.octolab.org v0.12.2
 	go.octolab.org/toolkit/cli v0.6.4
 	go.octolab.org/toolkit/config v0.0.5
+	go.uber.org/mock v0.6.0
 )
 
 require (
