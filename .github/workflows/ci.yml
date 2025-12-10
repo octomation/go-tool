@@ -98,7 +98,7 @@ jobs:
       - name: Check installation
         run: |
           make install
-          [ $(ls bin/linux/*/* | wc -l) = 1 ]
+          [ "$(find bin/linux -mindepth 2 -type f | wc -l)" = 1 ]
 
   notify:
     name: Notifying
