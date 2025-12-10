@@ -44,11 +44,13 @@ is proven or moved into an issue.
   progress. The first run deploys, the second waits, then deploys, and the
   site shows both changes. That proves the concurrency of the documentation
   runs; if a run is cancelled, file an issue with the links to both runs.
-- [ ] **Owner's decision**: whether the template uploads coverage to Codecov
-  again. The upload was removed: a repository made from the template has
-  neither a Codecov project nor its token, so the upload does not work there,
-  and the old step only left the failure in the log of a job that passed. The
-  test job still keeps the coverage report as an artifact.
+- [ ] **File an issue**: find a replacement for Codecov, whose upload the
+  template no longer runs: a repository made from the template has neither a
+  Codecov project nor its token, so the upload did not work there, and the old
+  step only left the failure in the log of a job that passed. The replacement
+  reports coverage in such a repository without a project or a token of its
+  own, also at the level of a skill in octomation/maintainer. The test job
+  still keeps the coverage report as an artifact.
 - [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
   the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
   later, or drop it, and drop the katex and minimatch overrides its own
