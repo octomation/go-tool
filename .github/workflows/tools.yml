@@ -14,7 +14,8 @@ on:
     paths:
       - '.github/workflows/tools.yml'
       - 'tools/**.go'
-      - 'tools/go.{mod,sum}'
+      - 'tools/go.mod'
+      - 'tools/go.sum'
       - 'Makefile'
 
   push:
@@ -22,7 +23,8 @@ on:
     paths:
       - '.github/workflows/tools.yml'
       - 'tools/**.go'
-      - 'tools/go.{mod,sum}'
+      - 'tools/go.mod'
+      - 'tools/go.sum'
       - 'Makefile'
     tags: [ '!*' ]
 
