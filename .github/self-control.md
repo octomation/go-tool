@@ -14,10 +14,6 @@ is proven or moved into an issue.
   them; a pull request of the `tools` group follows once a tool has a newer
   release that is at least seven days old. Until then `make go-tools-update`
   updates the tools.
-- [ ] **A week after the push of the Dependabot configuration**: the pull
-  requests Dependabot opened before it are closed or replaced by the groups
-  `actions`, `modules`, `docs` and `tools`. What is still open and no longer
-  matches the configuration is closed by hand.
 - [ ] **File an issue**: bring the delivery of the documentation to Cloudflare
   Pages back as an alternative to GitHub Pages, with
   `cloudflare/wrangler-action` in place of the removed
@@ -30,11 +26,6 @@ is proven or moved into an issue.
   one module. Until then goreleaser-action alone builds the release. Proven
   when `make tools` installs goreleaser and `make go-dist-check` passes.
   `go-dist-installer` stays out: it needs godownloader, which is archived.
-- [ ] **Right after the push of these workflows**: the first runs of
-  "Continuous integration", "Tools validation" and "Documentation delivery"
-  on main end green, and https://go-tool.octolab.org/ serves the Nextra 4
-  site from the root, with no path prefix. A red run goes into an issue with
-  its log.
 - [ ] **After the first Dependabot pull request that changes only `go.mod`
   and `go.sum`**: its checks show the jobs of CI. That proves the path
   filters; if they are missing, file an issue with the links to the pull
