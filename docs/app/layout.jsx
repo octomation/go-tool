@@ -10,6 +10,7 @@ export const metadata = {
   title: { default: 'Typical Go tool', template: '%s · Typical Go tool' },
   description: '📐 Template for a typical CLI-tool written on Go.',
   metadataBase: new URL(siteUrl),
+  icons: { icon: `${process.env.BASE_PATH || ''}/icon.svg` },
 }
 
 function withExportLinks(items) {
