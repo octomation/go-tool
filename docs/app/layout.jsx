@@ -8,7 +8,7 @@ import { groupReleases } from '../navigation.mjs'
 
 export const metadata = {
   title: { default: 'Typical Go tool', template: '%s · Typical Go tool' },
-  description: '📐 Template for a typical CLI-tool written on Go.',
+  description: '📐 Template for a typical CLI-tool written in Go.',
   metadataBase: new URL(siteUrl),
   icons: { icon: `${process.env.BASE_PATH || ''}/icon.svg` },
 }

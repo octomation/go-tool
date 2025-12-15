@@ -22,7 +22,7 @@ brews:
     skip_upload: auto
     commit_author:
       use_github_app_token: true
-    description: "Template for a typical CLI-tool written on Go."
+    description: "Template for a typical CLI-tool written in Go."
     directory: Formula
     homepage: https://go-tool.octolab.org/
     repository:

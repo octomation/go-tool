@@ -9,7 +9,7 @@
 
 # 📐 Typical Go tool
 
-Template for a typical CLI-tool written on Go.
+Template for a typical CLI-tool written in Go.
 
 ## 🛫 Quick start
 
