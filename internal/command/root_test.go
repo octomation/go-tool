@@ -12,7 +12,7 @@ import (
 func TestNew(t *testing.T) {
 	root := New()
 	require.NotNil(t, root)
-	assert.NotEmpty(t, root.Use)
+	assert.Equal(t, "tool", root.Use)
 	assert.NotEmpty(t, root.Short)
 	assert.NotEmpty(t, root.Long)
 	assert.False(t, root.SilenceErrors)

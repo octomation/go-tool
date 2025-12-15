@@ -9,9 +9,9 @@ import (
 // New returns the new root command.
 func New() *cobra.Command {
 	command := cobra.Command{
-		Use:   "%template%",
-		Short: "%template%",
-		Long:  "%template%",
+		Use:   "tool",
+		Short: "Typical CLI tool written in Go",
+		Long:  "An example of a typical CLI tool written in Go, made from the template octomation/go-tool.",
 
 		Args: cobra.NoArgs,
 

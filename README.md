@@ -81,7 +81,8 @@ Not only does it provide a starting point for new projects,
 but it comes equipped with pre-configured ci/cd and inventory.
 
 ```bash
-$ tool do action
+$ tool stdout Hello, world!
+Hello, world!
 ```
 
 ## 🏆 Motivation
@@ -198,10 +199,12 @@ For more details please visit [the page](https://egg.octolab.org/).
 
 ### Shell completions
 
+The Formula installs them. Otherwise load them in the current shell:
+
 ```bash
-$ tool completion > /path/to/completions/...
-# or
-$ source <(tool completion)
+$ source <(tool completion bash)
+# or in zsh
+$ source <(tool completion zsh)
 ```
 
 ## 🏗️ Ecosystem
