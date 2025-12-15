@@ -174,21 +174,11 @@ or if you find an issue, [report it][action.issue] first.
 $ brew install --formula octolab/tap/go-tool
 ```
 
-### Binary
-
-```bash
-$ curl -fsSL https://install.octolab.org/tool | sh
-# or
-$ wget -qO-  https://install.octolab.org/tool | sh
-```
-
-For more details please visit [the page](https://install.octolab.org/).
-
 ### Source
 
 ```bash
 # use standard go tools
-$ go get go.octolab.org/template/tool@latest
+$ go install go.octolab.org/template/tool@latest
 # or use egg tool
 $ egg tools add go.octolab.org/template/tool@latest
 ```
