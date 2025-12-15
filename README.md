@@ -171,10 +171,8 @@ or if you find an issue, [report it][action.issue] first.
 ### Homebrew
 
 ```bash
-$ brew install octolab/tap/tool
+$ brew install --formula octolab/tap/go-tool
 ```
-
-For more details please visit [the page](https://homebrew.octolab.org/).
 
 ### Binary
 
