@@ -7,7 +7,7 @@ import { siteUrl } from '../site.mjs'
 import { groupReleases } from '../navigation.mjs'
 
 export const metadata = {
-  title: { default: 'Tool', template: '%s · Tool' },
+  title: { default: 'Typical Go tool', template: '%s · Typical Go tool' },
   description: '📐 Template for a typical CLI-tool written on Go.',
   metadataBase: new URL(siteUrl),
 }
@@ -30,7 +30,7 @@ export default async function RootLayout({ children }) {
             <Navbar
               logo={<>
                 <img width={24} height={24} src="https://cdn.octolab.org/geek/octolab.png" alt="OctoLab" />
-                <span>Tool</span>
+                <span>Typical Go tool</span>
               </>}
               projectLink="https://github.com/octomation/go-tool"
             />

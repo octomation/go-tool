@@ -1,4 +1,4 @@
-[![Go Tool][social.preview]][preview.config]
+[![Typical Go tool][social.preview]][preview.config]
 
 [![Quality][quality.icon]][quality.page]
 [![Documentation][docs.icon]][docs.page]
@@ -7,7 +7,7 @@
 [![Mirror][mirror.icon]][mirror.page]
 [![Template][template.icon]][template.page]
 
-# 📐 Tool
+# 📐 Typical Go tool
 
 Template for a typical CLI-tool written on Go.
 
