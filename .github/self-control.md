@@ -42,6 +42,34 @@ is proven or moved into an issue.
   reports coverage in such a repository without a project or a token of its
   own, also at the level of a skill in octomation/maintainer. The test job
   still keeps the coverage report as an artifact.
+- [ ] **File an issue: egg**. https://egg.octolab.org/, the site of the egg
+  tool, does not open, so the README and the docs no longer link it, while
+  the README still installs the example with `egg tools add` and
+  `go-deps-check`, `go-deps-update` and `go-tools-check` of the Makefile still
+  call `egg` when it is on `PATH` and skip it silently when it is not.
+  Decide: bring egg back on top of the `tool` directive of `tools/go.mod` and
+  link its site again, or drop the calls from the Makefile and the line from
+  the README.
+- [ ] **File an issue**: install gh and gum for the tasks of
+  `bin/lib/tools/github.bash` again. `run tools install` fetched them from
+  install.octolab.org/vendor, which answers 404, so the task and `@install`
+  are gone and the tasks that call `gh workflow` and `gum choose` need both
+  installed by hand. Bring them back from a source that serves them, such as
+  the releases of cli/cli and charmbracelet/gum, or drop the tasks that need
+  them. Proven when `run tools install` on a clean machine puts both into
+  `bin/` and the tasks run.
+- [ ] **On the release that connects the install hub**: the script of
+  `https://install.octolab.org/tool`, a godownloader script of 2023, went
+  away from the README and the docs. Publish the script with
+  `octomation/install-action` from the release, and give the README and the
+  docs their `curl … | sh` line back once the hub serves it. Proven when the
+  script installs `tool` and `tool version` prints the version of that
+  release.
+- [ ] **When the brew hub is connected**: link the card of `go-tool` on
+  https://brew.octolab.org/, the site of octolab/homebrew-tap, from the
+  README and the docs. They install the Formula without a link to the site
+  of the tap since the link to homebrew.octolab.org, which does not resolve,
+  went away.
 - [ ] **On the stable release v1.0.0, tagged by the owner with a signed
   annotated tag, `git tag -s`**: check what the release published, not that
   its jobs are green:
