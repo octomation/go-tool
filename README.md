@@ -192,7 +192,6 @@ $ source <(tool completion zsh)
 ### Input
 
 - https://github.com/kamilsk/check
-- https://github.com/kamilsk/egg
 - https://github.com/kamilsk/forward
 - https://github.com/kamilsk/lift
 - https://github.com/octomation/go-module
