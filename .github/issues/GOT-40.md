@@ -21,33 +21,35 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-09-23T05:40:25Z
-updatedAt: 2026-09-23T13:24:30Z
-lastEditedAt: null
+updatedAt: 2026-12-17T14:07:24Z
+lastEditedAt: 2026-12-17T14:07:24Z
 closedAt: null
 ---
 
 # ci/cd: release policy and curated changelog notes
 
-**Motivation:** a release is published by pushing a `v*` tag, and nothing checks that the release was prepared. For some projects the goreleaser changelog built from commits is enough; others keep hand-written notes (e.g. `docs/content/changelog/<tag>.md` in octopot/indexit) and want them as the release body, with a failed push, not a failed release, when the note is missing. The template should make this a conscious, per-project choice rather than an accident.
+## Motivation
 
-**Release policy to choose from:**
+A release is a pushed `v*` tag, and the template already releases from curated notes: the first step of `cd.yml` checks the note `docs/content/changelog/<tag>.md` of a stable tag with `octomation/changelog-action`, and the note gives the release its title and body. Two gaps are left. The check runs only after the push, so a missing or refused note fails a release whose tag is already public. And a project that prefers the changelog GoReleaser builds from commits has no documented way to turn the check off.
 
-- `generated` (default) — goreleaser changelog from commits, no checks; zero effort, low-quality notes.
-- `curated, optional` — use the note if it exists, fall back to `generated`; flexible, but a forgotten note goes unnoticed.
-- `curated, required` — no note, no release; best notes, costs writing one for every tag, including patch releases.
+## PoC
 
-**Convention to agree on:**
+```bash
+$ git push --atomic origin main v1.2.3
+pre-push: v1.2.3: no note docs/content/changelog/v1.2.3.md in the tagged commit
+error: failed to push some refs
+```
 
-- where notes live and how a tag maps to a file;
-- versioned git hooks in `.github/hooks` (no new top-level folders), wired by `make setup` via `core.hooksPath`; reconcile with the current `bin/lib/git/hooks` + `GIT_HOOKS` mechanism;
-- a `pre-push` hook refusing a `v*` tag whose commit lacks the note (local, bypassable with `--no-verify`);
-- the same check as the first step of `cd.yml`, so a bypassed hook fails in seconds, before the build;
-- turning a docs page into a release body: frontmatter, the duplicated `# title`, site-relative links;
-- how this fits docs and changelog publishing, so one note serves the site and the GitHub release.
+## Acceptance criteria
 
-**PoC:** octopot/indexit — `.github/hooks/pre-push`, the "Check the changelog note" step in `.github/workflows/cd.yml`.
+- [ ] A `pre-push` hook refuses a stable `v*` tag whose commit lacks a note the changelog accepts, with the same check as `cd.yml`; `make release-check` runs it by hand (octomation/makefiles#82).
+- [ ] The hooks are versioned in `.github/hooks` and wired by `make setup` through `core.hooksPath`, in place of `bin/lib/git/hooks` and `GIT_HOOKS` (octomation/makefiles#81).
+- [ ] The workflows README says how to choose the policy: curated notes, the default, or the changelog GoReleaser generates, and what to remove for the latter.
+- [ ] octomation/go-module and octomation/go-service carry the same.
 
-**Out of scope:** signing commits from goreleaser ([[GOT-19]]).
+## Out of scope
+
+- The announcement of a release in the changelog showcase: the job `changelog` of `cd.yml`.
 
 <!-- 2026-09-23T07:08Z https://github.com/octomation/go-tool/issues/556#issuecomment-5790588582
 Hook wiring (`.github/hooks` via `core.hooksPath`, and what to do with `bin/lib/git/hooks` + `GIT_HOOKS`) is tracked in octomation/makefiles#81.

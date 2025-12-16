@@ -6,11 +6,11 @@ number: 1
 url: https://github.com/octomation/go-tool/milestone/1
 title: "Ready to go, v1.0"
 state: OPEN
-openIssueCount: 5
-closedIssueCount: 30
+openIssueCount: 4
+closedIssueCount: 31
 dueOn: null
 createdAt: 2022-09-02T16:49:20Z
-updatedAt: 2023-11-18T09:25:29Z
+updatedAt: 2026-12-17T14:07:47Z
 closedAt: null
 ---
 
@@ -36,7 +36,7 @@ First stable v1.0.0 version with all required features to quickly start a new Go
 - [x] [[GOT-14]] — integrate stalebot
 - [x] [[GOT-15]] — update golangci-lint and remove hack
 - [x] [[GOT-16]] — go: rename packages cmd to command, cnf to config
-- [ ] [[GOT-17]] — docs: readme: describe template and its purpose
+- [x] [[GOT-17]] — docs: readme: describe template and its purpose
 - [x] [[GOT-18]] — ci/cd: add new linters support from v1.46.0 and up golangci-lint to v1.46.2
 - [x] [[GOT-20]] — ci/cd: invalid workflow file: .github/workflows/cd.yml#L38
 - [x] [[GOT-21]] — ci/cd: rename coverage to report

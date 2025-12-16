@@ -22,7 +22,7 @@ closedAt: null
 ## Backlog
 
 - [ ] draft: Taskfiles core concept
-- [ ] [[GOT-19]] — ci/cd: sign commits from goreleaser
+- [x] [[GOT-19]] — ci/cd: sign commits from goreleaser
 - [ ] [[GOT-5]] — boilerplate: graceful wrap panic stack trace
 - [ ] octomation/go-service#34 — specs: codegen: smokes: integrate apideck/portman
 - [ ] octomation/go-service#30 — boilerplate: define health endpoint
@@ -34,7 +34,7 @@ closedAt: null
 - [ ] octomation/maintainer#19 — transition entity
 - [ ] octomation/maintainer#21 — improve vanity support
 - [ ] octomation/maintainer#31 — command: github backup repository
-- [ ] [[GOT-17]] — docs: readme: describe template and its purpose
+- [x] [[GOT-17]] — docs: readme: describe template and its purpose
 - [ ] octomation/go-service#41 — docs: readme: describe template and its purpose
 - [ ] octomation/go-service#43 — dev: add k8s
 - [ ] octomation/go-service#45 — boilerplate: bootstrap: quick usage examples and best practices

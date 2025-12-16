@@ -16,13 +16,13 @@ assignees:
 milestone: "[[GOT-M2]]"
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2022-05-28T21:08:53Z
-updatedAt: 2023-05-09T10:40:19Z
+updatedAt: 2026-12-17T14:07:49Z
 lastEditedAt: null
-closedAt: null
+closedAt: 2026-12-17T14:07:49Z
 ---
 
 # ci/cd: sign commits from goreleaser

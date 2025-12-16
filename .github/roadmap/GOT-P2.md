@@ -27,6 +27,6 @@ closedAt: null
 
 - [x] [[GOT-26]] — boilerplate: fetch latest changes from go-module · project: template: go-tool
 - [x] [[GOT-18]] — ci/cd: add new linters support from v1.46.0 and up golangci-lint to v1.46.2 · project: template: go-tool
-- [ ] [[GOT-19]] — ci/cd: sign commits from goreleaser · project: template: go-tool
+- [x] [[GOT-19]] — ci/cd: sign commits from goreleaser · project: template: go-tool
 
 <!-- скрыто: 55 карточек (чужие репозитории и черновики): доска приватная, репозиторий публичный -->

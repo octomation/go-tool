@@ -20,11 +20,32 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2021-05-16T13:20:17Z
-updatedAt: 2023-04-29T12:17:04Z
-lastEditedAt: null
+updatedAt: 2026-12-17T14:07:31Z
+lastEditedAt: 2026-12-17T14:07:31Z
 closedAt: null
 ---
 
 # boilerplate: graceful wrap panic stack trace
 
-see how [testit](https://github.com/octolab/testit) do it
+## Motivation
+
+A panic in a command is recovered, and `main.go` prints its cause and stack with `%+v`: some twenty raw frames, the frames of cobra and of `safe.Do` among them, which hide where the panic came from. octolab/testit prints a compact trace with maruel/panicparse (`internal/stream/panicparse.go`).
+
+## PoC
+
+```bash
+$ tool panic
+panic: something went wrong
+  internal/command/demo/panic.go:17 demo.Panic.func1
+  main.go:35 main.main
+```
+
+## Acceptance criteria
+
+- [ ] A recovered panic prints its cause and a compact trace: the frame that panicked comes first, the frames of the runtime, cobra and the recovery wrapper are left out or folded.
+- [ ] The full trace is still available on request, by a flag or an environment variable.
+- [ ] A test checks what `tool panic` prints, not only its exit code.
+
+## Out of scope
+
+- Exit codes of ordinary errors: [[GOT-4]].

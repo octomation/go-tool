@@ -20,19 +20,34 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2022-06-19T12:49:30Z
-updatedAt: 2023-04-29T12:18:34Z
-lastEditedAt: null
+updatedAt: 2026-12-17T14:07:11Z
+lastEditedAt: 2026-12-17T14:07:11Z
 closedAt: null
 ---
 
 # build: compiled feature set
 
-**Motivation:** compile binary with predefined features.
+## Motivation
 
-See https://github.com/octomation/go-tool/blob/f59cf8b6efb783cc90ebf4752f3557afc76c4894/internal/config/features.go#L6-L11.
+`internal/config/features.go` lists the features of the tool, and `tool version` prints them, but the list is fixed in the source: `boilerplate` is always on. A tool made from the template may need builds with and without a feature, for example a build without the commands that reach the network. Go chooses at build time in two ways: build tags (`go build -tags`) leave the code of a feature out of the binary, and `-ldflags -X` sets a string variable. Build tags are the one that also removes the code.
+
+## PoC
 
 ```bash
-$ go build main.go -- --supported:feature=false
+$ go build -tags no_boilerplate -o bin/tool . && bin/tool version | grep features
+  features    : boilerplate=false
+$ bin/tool panic
+Error: unknown command "panic" for "tool"
 ```
 
-**Inspiration:** https://github.com/evanw/esbuild/releases/tag/v0.14.46, `--supported:feature=false`.
+## Acceptance criteria
+
+- [ ] Each feature is a pair of files under a build tag: the tag removes its commands from the binary and sets its entry in `config.Features`.
+- [ ] `tool version` prints the features the binary was built with.
+- [ ] The Makefile and `.goreleaser.yml` take the tags of a build from one place; the default build keeps every feature.
+- [ ] CI builds and tests both the default set and the set with every feature off.
+- [ ] The README says how to add a feature and how to build without it.
+
+## Out of scope
+
+- Switching a feature at run time: that is configuration and flags.

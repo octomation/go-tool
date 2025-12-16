@@ -6,11 +6,11 @@ number: 2
 url: https://github.com/octomation/go-tool/milestone/2
 title: "Ready to scale, v1.1"
 state: OPEN
-openIssueCount: 4
-closedIssueCount: 0
+openIssueCount: 3
+closedIssueCount: 1
 dueOn: null
 createdAt: 2023-04-29T12:13:19Z
-updatedAt: 2023-05-09T10:43:22Z
+updatedAt: 2026-12-17T14:07:49Z
 closedAt: null
 ---
 
@@ -20,7 +20,7 @@ Code scanner integrations and automated quality controls.
 
 ## Issues
 
-- [ ] [[GOT-19]] — ci/cd: sign commits from goreleaser
+- [x] [[GOT-19]] — ci/cd: sign commits from goreleaser
 - [ ] [[GOT-22]] — build: compiled feature set
 - [ ] [[GOT-34]] — dist: publish download script together with docs
 - [ ] [[GOT-37]] — go: cli: provide boilerplate for better TUI
