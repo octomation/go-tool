@@ -62,6 +62,8 @@ jobs:
           version: v2.16.0
       - name: Run fast check the state
         run: make fast-check
+      - name: Check tool pins
+        run: make tool-pins-check
 
   test:
     name: Testing

@@ -69,13 +69,6 @@ went and what brings it back, or drops what is left of it.
 
 Not open work: what to check each time the occasion comes.
 
-### When golangci-lint moves in `tools/go.mod`
-
-- [ ] **Move `version:` of the lint step in `.github/workflows/ci.yml`** to
-  the same release. Proven when `cd tools && go list -m -f '{{.Version}}'
-  github.com/golangci/golangci-lint/v2` prints the version the workflow
-  passes.
-
 ### After Dependabot fails or a security alert opens
 
 A security update of a transitive dependency of `docs/` fails with
