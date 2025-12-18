@@ -137,6 +137,12 @@ flowchart LR
   run from a branch builds a snapshot and publishes nothing; a manual run on
   a `v*` tag releases that tag. GoReleaser releases the tag of the run,
   even when another tag points to the same commit.
+- Tags release one after the other, so their hub jobs do not race on the
+  tap. GitHub keeps one waiting run: a third tag pushed while a release runs
+  cancels the waiting one, whose tag is then released by a manual run on it.
+  A manual run on a tag older than the newest stable one moves the mark
+  Latest of the GitHub releases to it: run the newest stable tag the same
+  way after it, and it comes back.
 - On a stable tag the job keeps `dist/homebrew` as the artifact `homebrew`:
   GoReleaser writes the Formula `go-tool` with `skip_upload: true`, and the
   `brew` job of the hubs publishes it.
