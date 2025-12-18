@@ -33,6 +33,20 @@ is proven or moved into an issue.
   octopot/kamil.samigullin.info: once the announcements are made, check
   their records, and that they link the GitHub release and the site of the
   project.
+- [ ] **When octolab/hugs#94 is released**: run connect of the hub skills
+  again and drop what the template keeps by hand outside their regions: the
+  condition on `github.repository` of the job `hub` and of the step that
+  keeps the Formula in `cd.yml`, and of the job `hub-check` in `ci.yml`.
+  Proven when the skills write the condition themselves and report the
+  regions up to date.
+- [ ] **When octomation/changelog-action#10 is released**: run connect of
+  the changelog skill again and drop what the release workflow keeps by
+  hand: the glob `.github/workflows/cd*.yml` that the paths filters of
+  `ci.yml` keep in place of the names of the release workflows, and the
+  step "Check the release note" of the job `release` in `cd.yml`, which
+  gives GoReleaser the title and the body of the note.
+  Proven when connect accepts the names, writes the step or hands it over,
+  and reports the workflows up to date.
 - [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
   the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
   later, or drop it, and drop the katex and minimatch overrides its own
