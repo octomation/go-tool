@@ -29,9 +29,10 @@ is proven or moved into an issue.
 - [ ] **After the stable release v1.0.0**: the release, its archives, the
   module in proxy.golang.org, its card on go.octolab.org and the Formula
   `go-tool` in octolab/homebrew-tap with its card are proven. No workflow of
-  this repository announces the release in octolab/changelog: once the
-  announcement is made, check its record, and that it links the GitHub
-  release and the site of the project.
+  this repository announces the release in octolab/changelog or in
+  octopot/kamil.samigullin.info: once the announcements are made, check
+  their records, and that they link the GitHub release and the site of the
+  project.
 - [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
   the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
   later, or drop it, and drop the katex and minimatch overrides its own
