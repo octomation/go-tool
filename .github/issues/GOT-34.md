@@ -16,13 +16,13 @@ assignees:
 milestone: "[[GOT-M2]]"
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2022-12-07T07:48:24Z
-updatedAt: 2023-04-29T12:20:41Z
+updatedAt: 2026-12-17T15:36:27Z
 lastEditedAt: null
-closedAt: null
+closedAt: 2026-12-17T15:36:27Z
 ---
 
 # dist: publish download script together with docs
@@ -54,4 +54,8 @@ Combine with
 - octolab/homebrew-tap/issues/5
 - kamilsk/homebrew-tap/issues/10
 - https://github.com/tact-app/homebrew-tap
+-->
+
+<!-- 2026-12-17T15:36Z https://github.com/octomation/go-tool/issues/45#issuecomment-7811207612
+The install script is published by the workflow Hubs: `curl -sSf https://install.octolab.org/go-tool | sh` installs the latest release of `tool` (first published for v1.0.0 in octolab/install@9f0bd0a).
 -->

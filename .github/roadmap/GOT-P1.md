@@ -59,7 +59,7 @@ closedAt: null
 - [ ] octopot/fiddle#1 — core: concept
 - [ ] octopot/fiddle#4 — feed: build RSS for Dear Architects
 - [ ] octopot/fiddle#5 — core: support Airseat and Airtable as data provider
-- [ ] [[GOT-34]] — dist: publish download script together with docs
+- [x] [[GOT-34]] — dist: publish download script together with docs
 - [ ] octopot/fiddle#6 — feed: add Qatalog blog
 - [ ] octopot/fiddle#7 — feed: add Loom blog
 - [ ] octomation/maintainer#88 — git: stats: provide local-based statistics

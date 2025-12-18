@@ -33,17 +33,6 @@ is proven or moved into an issue.
   octopot/kamil.samigullin.info: once the announcements are made, check
   their records, and that they link the GitHub release and the site of the
   project.
-- [ ] **Before the tag v1.1.0, once the Hugs integration is on main**: run
-  the workflow Hubs by hand for v1.0.0, first to see that it passes, then to
-  see it on the shelves: the card of the Formula `go-tool` in
-  octolab/homebrew-tap, the install script in octolab/install and the card
-  of the module in octolab/vanity name v1.0.0 and link each other. Push the
-  commits that point the README and the site to the install script and the
-  card of the Formula, and the note of v1.1.0, only after that run is
-  green, and never while it runs: the install hub serves a script from its
-  first published tag on. A refused publish goes into an issue with its log
-  and holds v1.1.0 back. Once the script of install.octolab.org installs
-  `tool`, close #45, which asked for that script.
 - [ ] **File an issue**: announce a released tag in octolab/changelog and in
   octopot/kamil.samigullin.info. The job `changelog` of `cd.yml` runs only
   in the run that releases the tag, and the workflow Hubs does not announce,
