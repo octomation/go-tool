@@ -174,6 +174,24 @@ or if you find an issue, [report it][action.issue] first.
 $ brew install --formula octolab/tap/go-tool
 ```
 
+The Formula and its card are on [brew.octolab.org](https://brew.octolab.org/catalog/go-tool/).
+
+### Binary
+
+```bash
+$ curl -sSf https://install.octolab.org/go-tool | sh
+# or
+$ wget -qO- https://install.octolab.org/go-tool | sh
+```
+
+The script installs the latest release into `./bin`. Pass `-b` to choose another directory and a tag to pin the version:
+
+```bash
+$ curl -sSf https://install.octolab.org/go-tool | sh -s -- -b ~/.local/bin v1.0.0
+```
+
+> Don't forget about [security](https://www.idontplaydarts.com/2016/04/detecting-curl-pipe-bash-server-side/).
+
 ### Source
 
 ```bash

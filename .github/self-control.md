@@ -112,24 +112,6 @@ Overrides in `docs/package.json`:
 | zod | `4.1.12` under `nextra-theme-docs` | **kept vulnerable on purpose**: newer zod breaks Nextra 4.6.1 (shuding/nextra#5036). It validates the repository's own config at build time only; the alert (GHSA-mrhx-c7xc-m3w5) is dismissed as a tolerable risk |
 | @xmldom/xmldom | `^0.9.12` under `speech-rule-engine@4.1.4` | advisories of the version speech-rule-engine asks for |
 
-## Integrations to bring back
-
-The update removed integrations that no longer worked. Each item says what
-went and what brings it back, or drops what is left of it.
-
-- [ ] **On the release that connects the install hub**: the script of
-  `https://install.octolab.org/tool`, a godownloader script of 2023, went
-  away from the README and the docs. Publish the script with
-  `octomation/install-action` from the release, and give the README and the
-  docs their `curl … | sh` line back once the hub serves it. Proven when the
-  script installs `tool` and `tool version` prints the version of that
-  release.
-- [ ] **When the brew hub is connected**: link the card of `go-tool` on
-  https://brew.octolab.org/, the site of octolab/homebrew-tap, from the
-  README and the docs. They install the Formula without a link to the site
-  of the tap since the link to homebrew.octolab.org, which does not resolve,
-  went away.
-
 ## Checks by occasion
 
 Not open work: what to check each time the occasion comes.
