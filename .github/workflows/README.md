@@ -2,7 +2,7 @@
 
 | Workflow | Name | Runs on | Does |
 | --- | --- | --- | --- |
-| [ci](#ci) | Continuous integration | PR and push to main (Go files, `go.mod`, `Makefile`, `Taskfile`, lint config, the cd workflows, `.goreleaser.yml`, `AGENTS.md`, `README.md`, release notes, `docs/public/`), monthly, manual | Lint, tool pins, tests with coverage, the installation, the checks of the hubs |
+| [ci](#ci) | Continuous integration | PR and push to main (Go files, `go.mod`, `Makefile`, `Taskfile`, lint config, the cd workflows, `.goreleaser.yml`, `AGENTS.md`, `README.md`, release notes, `docs/public/`), monthly, manual | Lint, tool pins, tests with coverage, the installation, the GoReleaser config check, the checks of the hubs |
 | [cd](#cd) | Continuous delivery | `v*` tag, manual | Check the note, release with GoReleaser, announce it in the changelog, call the hubs |
 | [hubs](#hubs) | Hubs | called by cd, manual | Link and publish the Formula, the install script and the module to the hubs |
 | [docs](#docs) | Documentation delivery | PR and push to main (`docs/`, `Taskfile`, `bin/lib/`, the local actions), monthly, manual, reusable | Build the site; deploy it to Pages from main |
@@ -93,8 +93,9 @@ deployment. Do not dispatch the cleanups to try them out: they delete data.
 flowchart LR
   lint[lint: golangci-lint, fast-check, tool pins]
   test[test: matrix of Go versions, coverage report as an artifact, installation]
+  release[release: goreleaser check of the version cd.yml uses]
   hub[hub-check: check of brew-action, changelog-action, install-action and vanity-action]
-  lint & test & hub --> notify[notify]
+  lint & test & release & hub --> notify[notify]
 ```
 
 - Runs on PRs and pushes to main that touch Go code, `go.mod`, `Makefile`,
@@ -105,6 +106,9 @@ flowchart LR
   service.
 - Each test job also runs `make install` and checks that it builds one
   binary.
+- `release` runs `goreleaser check` of the GoReleaser version `cd.yml`
+  uses and accepts exactly one deprecation, `brews`, still the only Formula
+  generator.
 - `hub-check` runs `command: check` of every hub action of the repository:
   the card of the Formula against the tap, the newest release note against
   the changelog, the installer name against the install hub, the module and

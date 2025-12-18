@@ -118,9 +118,51 @@ jobs:
           make install
           [ "$(find bin/linux -mindepth 2 -type f | wc -l)" = 1 ]
 
+  # cd.yml runs GoReleaser on a tag: a broken config must fail here first
+  release:
+    name: Checking the release config
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      # the version the release uses: cd.yml names it once
+      - name: Read the GoReleaser version of cd.yml
+        id: goreleaser
+        run: |
+          # the version input of the goreleaser-action step, and only that
+          # one: a step ends where the next one starts
+          version="$(awk '
+            /^ *- [A-Za-z-]+:/ { step = 0 }
+            /uses: goreleaser\/goreleaser-action@/ { step = 1 }
+            step && /^ +version: v/ { sub(/^ +version: /, ""); sub(/ *(#.*)?$/, ""); print }
+          ' .github/workflows/cd.yml)"
+          test "$(wc -w <<< "${version}")" -eq 1
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+      - name: Install GoReleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: ${{ steps.goreleaser.outputs.version }}
+          install-only: true
+      # brews is deprecated upstream but still the only Formula generator, see
+      # .goreleaser.yml: accept exactly that deprecation, fail on anything else;
+      # GoReleaser colors its log on CI, so match the text without the colors
+      - name: Check the release config
+        run: |
+          status=0
+          output="$(goreleaser check 2>&1)" || status=$?
+          echo "${output}"
+          [ "${status}" = 0 ] && exit 0
+          [ "${status}" = 2 ] || exit "${status}"
+          plain="$(printf '%s\n' "${output}" | sed 's/\x1b\[[0-9;]*m//g')"
+          deprecated="$(grep -c 'DEPRECATED:' <<< "${plain}" || true)"
+          [ "${deprecated}" = 1 ] && grep -q 'DEPRECATED: *brews ' <<< "${plain}"
+
   notify:
     name: Notifying
-    needs: [ lint, test, hub-check ]
+    needs: [ lint, test, release, hub-check ]
     runs-on: ubuntu-24.04
     if: github.event_name != 'pull_request' && !cancelled()
 
