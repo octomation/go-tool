@@ -184,4 +184,13 @@ jobs:
           catalog-repository: octolab/changelog
           notes-url: https://go-tool.octolab.org/changelog/{tag}/
       # /hub:check:changelog
+      # hub:check:install v1
+      - name: Check install
+        if: ${{ !cancelled() }}
+        uses: octomation/install-action@c6dd7d69429b2f4bfb6d6397e24e17f6bab6e5d8 # v0.4.0
+        with:
+          command: check
+          catalog-repository: octolab/install
+          version-command: tool version
+      # /hub:check:install
       # hub:check end
