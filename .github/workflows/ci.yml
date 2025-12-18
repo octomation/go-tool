@@ -71,8 +71,10 @@ jobs:
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
           version: v2.16.0
+      # the checks cd.yml runs before a release; the tools have their own
+      # workflow, so go-tools-check and go-tools-tidy of fast-check stay out
       - name: Run fast check the state
-        run: make fast-check
+        run: make go-check go-deps-check go-deps-tidy go-generate git-check
       - name: Check tool pins
         run: make tool-pins-check
 

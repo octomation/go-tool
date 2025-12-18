@@ -91,7 +91,7 @@ deployment. Do not dispatch the cleanups to try them out: they delete data.
 
 ```mermaid
 flowchart LR
-  lint[lint: golangci-lint, fast-check, tool pins]
+  lint[lint: golangci-lint, the release checks, tool pins]
   test[test: matrix of Go versions, coverage report as an artifact, installation]
   release[release: goreleaser check of the version cd.yml uses]
   hub[hub-check: check of brew-action, changelog-action, install-action and vanity-action]
@@ -102,6 +102,9 @@ flowchart LR
   `Taskfile`, the lint configuration, the cd workflows, `.goreleaser.yml`, `AGENTS.md`,
   `README.md`, the release notes, `docs/public/` or the workflow itself;
   monthly; manually.
+- The lint job runs the checks `cd.yml` runs before a release: the source
+  compiles, the modules are tidy and free of known vulnerabilities, and
+  `go generate` leaves the tree unchanged.
 - The coverage report stays an artifact of the run: it is uploaded to no
   service.
 - Each test job also runs `make install` and checks that it builds one
@@ -234,8 +237,7 @@ flowchart LR
   matrix of ci must test each of those lines, and a `matrix.go` condition
   must match an entry of its matrix. It runs here before the scan, in ci and in
   the doctor.
-- The vulnerability scan of the tools runs here and in `make fast-check` of
-  ci; the release leaves it out.
+- The vulnerability scan of the tools fails only this workflow, never CI.
 
 ## doctor
 
@@ -326,7 +328,7 @@ flowchart LR
 ```sh
 make tools
 make lint test
-make fast-check
+make go-check go-deps-check go-deps-tidy go-generate git-check
 make go-tools-tidy generate git-check
 make tool-pins-check go-tools-check
 node --test .github/scripts/*.test.mjs
