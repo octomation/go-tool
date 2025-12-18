@@ -25,6 +25,17 @@ jobs:
       - name: Checkout the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
+      # the note of a stable tag, docs/content/changelog/<tag>.md, gives the
+      # release its title and body, and a note the changelog refuses stops the
+      # release before it is out; a prerelease and a dispatch go without it
+      - name: Check the release note
+        id: note
+        if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+        uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
+        with:
+          command: check
+          source-tag: ${{ github.ref_name }}
+          notes-url: https://go-tool.octolab.org/changelog/{tag}/
       - name: Set up Go environment
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -40,27 +51,19 @@ jobs:
         run: make tools
       - name: Run the release checks and tests
         run: make go-check go-deps-check go-deps-tidy go-generate git-check test
-      # the note of a stable tag, docs/content/changelog/<tag>.md, gives the
-      # release its title and body, and a note the changelog refuses stops the
-      # release before it is out; a prerelease and a dispatch go without it
-      - name: Check the release note
-        id: note
-        if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
-        uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
-        with:
-          command: check
-          source-tag: ${{ github.ref_name }}
       - name: Publish the release
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         env:
           GITHUB_TOKEN: ${{ github.token }}
           # the title of the release in .goreleaser.yml; empty without the note
           RELEASE_TITLE: ${{ steps.note.outputs.title }}
+          # the tag the run is for, not the first one of the same commit
+          GORELEASER_CURRENT_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
         with:
           distribution: goreleaser
           version: v2.20.5
           # a tag releases, a stable one with the body of its note; a dispatch
-          # builds a snapshot and publishes nothing
+          # from a branch builds a snapshot and publishes nothing
           args: ${{ !startsWith(github.ref, 'refs/tags/v') && 'release --snapshot --clean --skip=publish' || steps.note.outputs.body-file && format('release --clean --release-notes {0}', steps.note.outputs.body-file) || 'release --clean' }}
       # brews.skip_upload leaves the Formula in dist/homebrew; the brew job of
       # cd.hub.yml publishes it, and a rerun of that job reads it from this run;
@@ -139,7 +142,7 @@ jobs:
 
   notify:
     name: Notifying
-    needs: [ release, vanity, hub ]
+    needs: [ release, vanity, hub, changelog ]
     runs-on: ubuntu-24.04
     # success() is false when the vanity job is skipped, on a prerelease or a
     # dispatch
@@ -156,3 +159,50 @@ jobs:
           emoji: 🚀
           channel: ${{ secrets.SLACK_WEBHOOK }}
           success: ${{ ! contains(needs.*.result, 'failure') }}
+
+  # hub:announce:changelog v1
+  # the announcement of the release: a job of its own after the release, so
+  # that a failure is rerun alone. Without the secrets of the App it warns
+  # and ends green; the token is minted without permission-* inputs and gets
+  # every permission of the App's installation, Variables: read among them,
+  # which the gate PUB_CHANGELOG needs
+  changelog:
+    name: Changelog
+    needs: [ release ]
+    if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Check the secrets of the App
+        id: secrets
+        env:
+          OCTOLAB_RELEASER_CLIENT_ID: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          OCTOLAB_RELEASER_KEY: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+        shell: bash
+        working-directory: .
+        run: |
+          if [ -n "${OCTOLAB_RELEASER_CLIENT_ID}" ] && [ -n "${OCTOLAB_RELEASER_KEY}" ]; then
+            echo 'ready=true' >> "${GITHUB_OUTPUT}"
+          else
+            echo '::warning title=Changelog::OCTOLAB_RELEASER_CLIENT_ID and OCTOLAB_RELEASER_KEY are not available to this repository; nothing was announced.'
+            echo 'ready=false' >> "${GITHUB_OUTPUT}"
+          fi
+      - name: Mint the token of octolab/changelog
+        if: steps.secrets.outputs.ready == 'true'
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+          owner: octolab
+          repositories: changelog
+      - name: Announce the release in octolab/changelog
+        if: steps.secrets.outputs.ready == 'true'
+        uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
+        with:
+          token: ${{ steps.token.outputs.token }}
+          catalog-repository: octolab/changelog
+          source-tag: ${{ github.ref_name }}
+          notes-url: https://go-tool.octolab.org/changelog/{tag}/
+  # /hub:announce:changelog

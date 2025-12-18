@@ -57,6 +57,17 @@ jobs:
           name: go-tool
           formula: dist/homebrew/Formula/go-tool.rb
       # /hub:link:brew
+      # hub:link:changelog v1
+      - name: Link changelog
+        continue-on-error: true
+        uses: octomation/changelog-action@f8c77b1c0667bc560e191a22fac74c1694a422ad # v0.3.1
+        with:
+          command: link
+          tag: ${{ needs.tag.outputs.tag }}
+          catalog-repository: octolab/changelog
+          link-file: .hub-links/changelog.json
+          notes-url: https://go-tool.octolab.org/changelog/{tag}/
+      # /hub:link:changelog
       # hub:links end
       - name: Merge the links
         id: merge
