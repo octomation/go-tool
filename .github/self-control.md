@@ -33,6 +33,18 @@ is proven or moved into an issue.
   octopot/kamil.samigullin.info: once the announcements are made, check
   their records, and that they link the GitHub release and the site of the
   project.
+- [ ] **After the first scheduled runs of the maintenance workflows**: the
+  stale issues cleanup, the pull request caches cleanup and the repository
+  doctor (daily at 06:00 UTC), the caches cleanup (day 1 of each month) with
+  the caches warmup that follows it, and the runs cleanup (day 2) finish
+  green. Proven by their first runs on schedule; a red one is fixed in its
+  workflow. Read the logs of the other workflows before day 2: the runs
+  cleanup deletes the runs of every workflow, recent ones included, as it
+  keeps no minimum and no retention days.
+- [ ] **File an issue**: find a replacement for CodeClimate, which the
+  template no longer uses, to report the quality of the code, also at the
+  level of a skill in octomation/maintainer, so that every repository made
+  from a template gets it the same way.
 - [ ] **When octolab/hugs#94 is released**: run connect of the hub skills
   again and drop what the template keeps by hand outside their regions: the
   condition on `github.repository` of the job `hub` and of the step that
