@@ -40,18 +40,6 @@ jobs:
         run: make tools
       - name: Run the release checks and tests
         run: make go-check go-deps-check go-deps-tidy go-generate git-check test
-      # the release uses github.token; the Formula goes to octolab/homebrew-tap
-      # with a token of the OctoLab Releaser App scoped to the tap (as indexit);
-      # minted whenever the release step runs, so a real release always has it
-      - name: Mint the tap token
-        id: tap
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
-          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
-          owner: octolab
-          repositories: homebrew-tap
-          permission-contents: write
       # the note of a stable tag, docs/content/changelog/<tag>.md, gives the
       # release its title and body, and a note the changelog refuses stops the
       # release before it is out; a prerelease and a dispatch go without it
@@ -66,7 +54,6 @@ jobs:
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          HOMEBREW_TAP_TOKEN: ${{ steps.tap.outputs.token }}
           # the title of the release in .goreleaser.yml; empty without the note
           RELEASE_TITLE: ${{ steps.note.outputs.title }}
         with:
@@ -75,6 +62,17 @@ jobs:
           # a tag releases, a stable one with the body of its note; a dispatch
           # builds a snapshot and publishes nothing
           args: ${{ !startsWith(github.ref, 'refs/tags/v') && 'release --snapshot --clean --skip=publish' || steps.note.outputs.body-file && format('release --clean --release-notes {0}', steps.note.outputs.body-file) || 'release --clean' }}
+      # brews.skip_upload leaves the Formula in dist/homebrew; the brew job of
+      # cd.hub.yml publishes it, and a rerun of that job reads it from this run;
+      # in this repository only, as the job hub
+      - name: Keep the Formula for the brew job
+        if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && github.repository == 'octomation/go-tool'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: homebrew
+          path: dist/homebrew
+          if-no-files-found: error
+          retention-days: 30
 
   # a job of its own: if publishing fails after the release is out, rerun
   # only this job; the catalog keeps stable releases only
@@ -127,9 +125,21 @@ jobs:
           packages: all
           tag: ${{ github.ref_name }}
 
+  # the hubs publish stable tags only, a prerelease has no Formula to keep;
+  # the names in the hubs belong to this repository: a repository made from
+  # the template connects its own with the hub skills and drops the last
+  # condition
+  hub:
+    needs: [ release ]
+    if: ${{ !cancelled() && needs.release.result == 'success' && startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-') && github.repository == 'octomation/go-tool' }}
+    uses: ./.github/workflows/cd.hub.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit
+
   notify:
     name: Notifying
-    needs: [ release, vanity ]
+    needs: [ release, vanity, hub ]
     runs-on: ubuntu-24.04
     # success() is false when the vanity job is skipped, on a prerelease or a
     # dispatch
