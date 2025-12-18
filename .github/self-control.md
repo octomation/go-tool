@@ -33,6 +33,44 @@ is proven or moved into an issue.
   octopot/kamil.samigullin.info: once the announcements are made, check
   their records, and that they link the GitHub release and the site of the
   project.
+- [ ] **Before the tag v1.1.0, once the Hugs integration is on main**: run
+  the workflow Hubs by hand for v1.0.0, first to see that it passes, then to
+  see it on the shelves: the card of the Formula `go-tool` in
+  octolab/homebrew-tap, the install script in octolab/install and the card
+  of the module in octolab/vanity name v1.0.0 and link each other. Push the
+  commits that point the README and the site to the install script and the
+  card of the Formula, and the note of v1.1.0, only after that run is
+  green, and never while it runs: the install hub serves a script from its
+  first published tag on. A refused publish goes into an issue with its log
+  and holds v1.1.0 back. Once the script of install.octolab.org installs
+  `tool`, close #45, which asked for that script.
+- [ ] **File an issue**: announce a released tag in octolab/changelog and in
+  octopot/kamil.samigullin.info. The job `changelog` of `cd.yml` runs only
+  in the run that releases the tag, and the workflow Hubs does not announce,
+  so v1.0.0, released before the Hugs integration, has no announcement yet,
+  while the run of Hubs for it gives the other cards a link to that
+  announcement.
+- [ ] **On the stable release v1.1.0, tagged by the owner with a signed
+  annotated tag, `git tag -s`**: check what the release published, not that
+  its jobs are green:
+  - the GitHub release is titled by the first heading of
+    `docs/content/changelog/v1.1.0.md` and carries the rest of the note as
+    its body;
+  - proxy.golang.org serves `go.octolab.org/template/tool@v1.1.0`, and the
+    card of the module on go.octolab.org names that version;
+  - the archives of the release match its `checksums.txt`; the Formula
+    `go-tool` that the job `hub` publishes to octolab/homebrew-tap and the
+    install script of install.octolab.org each install `tool`, and
+    `tool version` prints 1.1.0;
+  - octolab/changelog and octopot/kamil.samigullin.info announce the
+    release, and their records link the GitHub release and the site of the
+    project.
+
+  Without the credentials of the Releaser app the jobs `changelog` and
+  `install` end green and publish nothing, and the jobs `brew` and `vanity`
+  fail at minting their tokens. vanity-action and changelog-action refuse a
+  tag GitHub does not verify. A refused publish goes into an issue with its
+  log; the job reruns alone.
 - [ ] **After the first scheduled runs of the maintenance workflows**: the
   stale issues cleanup, the pull request caches cleanup and the repository
   doctor (daily at 06:00 UTC), the caches cleanup (day 1 of each month) with
@@ -95,6 +133,22 @@ went and what brings it back, or drops what is left of it.
 ## Checks by occasion
 
 Not open work: what to check each time the occasion comes.
+
+### After a manual run of Continuous delivery on an older tag
+
+- [ ] **Run the newest stable tag the same way**: GoReleaser moved the mark
+  Latest of the GitHub releases to the older tag, and the run on the newest
+  one moves it back. Proven when the Latest release names the newest stable
+  tag.
+
+### After the job brew of the workflow Hubs fails on a release
+
+- [ ] **Run the workflow Hubs by hand for the tag within 30 days of the
+  release and before the first cleanup of the runs at least 7 days after
+  it**, at 06:00 UTC on day 2 of the month: the Formula is the artifact
+  `homebrew` of the release run, which lives 30 days, and the scheduled
+  cleanup deletes the runs older than 7 days with their artifacts. Proven
+  when the job brew of that run is green.
 
 ### After Dependabot fails or a security alert opens
 
