@@ -125,6 +125,10 @@ or if you find an issue, [report it][action.issue] first.
 1. [GitHub Actions](https://github.com/features/actions).
 2. [GitHub Pages](https://pages.github.com).
 3. [Dependabot](https://github.com/dependabot).
+4. The hubs of OctoLab: [go.octolab.org](https://go.octolab.org/),
+[the Homebrew tap](https://github.com/octolab/homebrew-tap),
+[install.octolab.org](https://install.octolab.org/) and
+[changelog.octolab.org](https://changelog.octolab.org/).
 
 ### Included
 
@@ -160,8 +164,7 @@ or if you find an issue, [report it][action.issue] first.
 2. [Graphite](https://graphite.dev/) (git workflow).
 3. [Qodana](https://qodana.cloud/) (code quality).
 4. [SonarCloud](https://sonarcloud.io/) (code quality).
-5. [Vanity URL](https://github.com/octomation/vanity) (canonical import path).
-6. [Vercel](https://vercel.com/) (docs preview).
+5. [Vercel](https://vercel.com/) (docs preview).
 
 ## 🛬 Installation
 
@@ -198,11 +201,13 @@ $ source <(tool completion zsh)
 
 ### Impact
 
+- https://github.com/octolab/changelog
+- https://github.com/octolab/homebrew-tap
+- https://github.com/octolab/install
+- https://github.com/octolab/vanity
 - https://github.com/octomation/maintainer
-- https://github.com/octomation/install
 - https://github.com/octomation/makefiles
 - https://github.com/octomation/taskfiles
-- https://github.com/octomation/vanity
 
 #### Actions
 
