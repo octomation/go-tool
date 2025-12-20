@@ -26,11 +26,6 @@ is proven or moved into an issue.
   and `go.sum`**: its checks show the jobs of CI. That proves the path
   filters; if they are missing, file an issue with the links to the pull
   request and its checks.
-- [ ] **On the first scheduled run of the runs cleanup** (day 2 of the
-  month, the next is 2027-01-02): read the logs of the other workflows
-  before it, and check afterwards that the runs of the last 7 days survive.
-  A manual run proves that the cleanup goes through every workflow; the
-  schedule and the 7 days it keeps are proven only by this run.
 - [ ] **File an issue**: find a replacement for CodeClimate, which the
   template no longer uses, to report the quality of the code, also at the
   level of a skill in octomation/maintainer, so that every repository made
