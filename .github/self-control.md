@@ -26,40 +26,17 @@ is proven or moved into an issue.
   and `go.sum`**: its checks show the jobs of CI. That proves the path
   filters; if they are missing, file an issue with the links to the pull
   request and its checks.
-- [ ] **After the stable release v1.0.0**: the release, its archives, the
-  module in proxy.golang.org, its card on go.octolab.org and the Formula
-  `go-tool` in octolab/homebrew-tap with its card are proven. No workflow of
-  this repository announces the release in octolab/changelog or in
-  octopot/kamil.samigullin.info: once the announcements are made, check
-  their records, and that they link the GitHub release and the site of the
-  project.
 - [ ] **File an issue**: announce a released tag in octolab/changelog and in
   octopot/kamil.samigullin.info. The job `changelog` of `cd.yml` runs only
   in the run that releases the tag, and the workflow Hubs does not announce,
-  so v1.0.0, released before the Hugs integration, has no announcement yet,
-  while the run of Hubs for it gives the other cards a link to that
-  announcement.
-- [ ] **On the stable release v1.1.0, tagged by the owner with a signed
-  annotated tag, `git tag -s`**: check what the release published, not that
-  its jobs are green:
-  - the GitHub release is titled by the first heading of
-    `docs/content/changelog/v1.1.0.md` and carries the rest of the note as
-    its body;
-  - proxy.golang.org serves `go.octolab.org/template/tool@v1.1.0`, and the
-    card of the module on go.octolab.org names that version;
-  - the archives of the release match its `checksums.txt`; the Formula
-    `go-tool` that the job `hub` publishes to octolab/homebrew-tap and the
-    install script of install.octolab.org each install `tool`, and
-    `tool version` prints 1.1.0;
-  - octolab/changelog and octopot/kamil.samigullin.info announce the
-    release, and their records link the GitHub release and the site of the
-    project.
-
-  Without the credentials of the Releaser app the jobs `changelog` and
-  `install` end green and publish nothing, and the jobs `brew` and `vanity`
-  fail at minting their tokens. vanity-action and changelog-action refuse a
-  tag GitHub does not verify. A refused publish goes into an issue with its
-  log; the job reruns alone.
+  so a tag released before its changelog was connected, or whose
+  announcement failed past the reruns of its run, is announced only by
+  hand.
+- [ ] **When a Mac can install from the tap**: `brew install
+  octolab/tap/go-tool` installs `tool`, and `tool version` prints 1.1.0.
+  The Formula of v1.1.0 in octolab/homebrew-tap carries the checksums of
+  the release, but nobody has installed it yet. If it fails, file an issue
+  with the output of `brew install --verbose`.
 - [ ] **After the first scheduled runs of the maintenance workflows**: the
   stale issues cleanup, the pull request caches cleanup and the repository
   doctor (daily at 06:00 UTC), the caches cleanup (day 1 of each month) with
