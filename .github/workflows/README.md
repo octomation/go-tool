@@ -153,10 +153,11 @@ flowchart LR
 - On a stable tag the job keeps `dist/homebrew` as the artifact `homebrew`:
   GoReleaser writes the Formula `go-tool` with `skip_upload: true`, and the
   `brew` job of the hubs publishes it.
-- The job `changelog` announces the release in `octolab/changelog` and in
-  the changelog of the maker's site, `octopot/kamil.samigullin.info`, each
-  with its own token of the App; without the secrets it warns and ends green. Rerun it
-  alone when the announcement fails after the release is out. The secrets
+- The job `changelog` announces the release in every changelog of its
+  matrix, a row each: `octolab/changelog` and the changelog of the maker's
+  site, `octopot/kamil.samigullin.info`, each with its own token of the App;
+  without the secrets it warns and ends green. When an announcement fails
+  after the release is out, rerun the failed jobs of the run. The secrets
   of the organization reach every repository in it, so a repository made
   from the template there connects its own changelog with the skill or
   deletes the job, or the job fails after the release.
