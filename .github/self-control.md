@@ -32,19 +32,13 @@ is proven or moved into an issue.
   so a tag released before its changelog was connected, or whose
   announcement failed past the reruns of its run, is announced only by
   hand.
-- [ ] **When a Mac can install from the tap**: `brew install
-  octolab/tap/go-tool` installs `tool`, and `tool version` prints 1.1.0.
-  The Formula of v1.1.0 in octolab/homebrew-tap carries the checksums of
-  the release, but nobody has installed it yet. If it fails, file an issue
-  with the output of `brew install --verbose`.
 - [ ] **After the first scheduled runs of the maintenance workflows**: the
-  stale issues cleanup, the pull request caches cleanup and the repository
-  doctor (daily at 06:00 UTC), the caches cleanup (day 1 of each month) with
-  the caches warmup that follows it, and the runs cleanup (day 2) finish
-  green. Proven by their first runs on schedule; a red one is fixed in its
-  workflow. Read the logs of the other workflows before day 2: the runs
-  cleanup deletes the runs of every workflow older than 7 days, as it keeps
-  no minimum.
+  stale issues cleanup and the pull request caches cleanup (daily), the
+  caches cleanup (day 1 of each month) with the caches warmup that follows
+  it, and the runs cleanup (day 2) finish green. Proven by their first runs
+  on schedule; a red one is fixed in its workflow. Read the logs of the
+  other workflows before day 2: the runs cleanup deletes the runs of every
+  workflow older than 7 days, as it keeps no minimum.
 - [ ] **File an issue**: find a replacement for CodeClimate, which the
   template no longer uses, to report the quality of the code, also at the
   level of a skill in octomation/maintainer, so that every repository made
