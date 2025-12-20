@@ -32,13 +32,11 @@ is proven or moved into an issue.
   so a tag released before its changelog was connected, or whose
   announcement failed past the reruns of its run, is announced only by
   hand.
-- [ ] **After the first scheduled runs of the maintenance workflows**: the
-  stale issues cleanup and the pull request caches cleanup (daily), the
-  caches cleanup (day 1 of each month) with the caches warmup that follows
-  it, and the runs cleanup (day 2) finish green. Proven by their first runs
-  on schedule; a red one is fixed in its workflow. Read the logs of the
-  other workflows before day 2: the runs cleanup deletes the runs of every
-  workflow older than 7 days, as it keeps no minimum.
+- [ ] **On the first scheduled run of the runs cleanup** (day 2 of the
+  month, the next is 2027-01-02): read the logs of the other workflows
+  before it, and check afterwards that the runs of the last 7 days survive.
+  A manual run proves that the cleanup goes through every workflow; the
+  schedule and the 7 days it keeps are proven only by this run.
 - [ ] **File an issue**: find a replacement for CodeClimate, which the
   template no longer uses, to report the quality of the code, also at the
   level of a skill in octomation/maintainer, so that every repository made
