@@ -26,12 +26,6 @@ is proven or moved into an issue.
   and `go.sum`**: its checks show the jobs of CI. That proves the path
   filters; if they are missing, file an issue with the links to the pull
   request and its checks.
-- [ ] **File an issue**: announce a released tag in octolab/changelog and in
-  octopot/kamil.samigullin.info. The job `changelog` of `cd.yml` runs only
-  in the run that releases the tag, and the workflow Hubs does not announce,
-  so a tag released before its changelog was connected, or whose
-  announcement failed past the reruns of its run, is announced only by
-  hand.
 - [ ] **On the first scheduled run of the runs cleanup** (day 2 of the
   month, the next is 2027-01-02): read the logs of the other workflows
   before it, and check afterwards that the runs of the last 7 days survive.
@@ -47,6 +41,30 @@ is proven or moved into an issue.
   keeps the Formula in `cd.yml`, and of the job `hub-check` in `ci.yml`.
   Proven when the skills write the condition themselves and report the
   regions up to date.
+- [ ] **On the first run of the workflow Hubs after the announcement moved
+  into it**, by hand from main for v1.1.0
+  (`gh workflow run cd.hub.yml --ref main -f tag=v1.1.0`: a run on the tag
+  takes the workflow of the tag, without the job), once the neighbours of
+  the v1.1.0 announcement are in both changelogs: the cards of brew, install
+  and vanity come out unchanged, and both rows of the job `changelog` find
+  the announcement of v1.1.0 equal to the one they build, with no warning
+  that it differs. A warning or a changed card goes into an issue with the
+  log of the run.
+- [ ] **When octolab/hugs#97 is released**: run connect of the hub skills
+  again, so that a link step that fails is seen in the run and the
+  announcement is not made without a link the release should carry. Until
+  then a failed link step writes an announcement without that neighbour,
+  once and for good: read the log of the job `links` before the
+  announcement of a release is trusted. Proven when the skills write the
+  link steps that way and the workflows hold them.
+- [ ] **When octolab/hugs#100 and octomation/changelog-action#11 are
+  released**: run connect of the changelog skill again. The workflows keep
+  the announcement by hand as the job `changelog` of `cd.hub.yml`, a
+  publication with the links of the other channels, and the skill of v0.4.1
+  refuses to connect such a project and writes nothing. octolab/hugs#100
+  also sets when a publish job runs, a dispatch of the workflow Hubs from a
+  branch other than main among the cases. Proven when connect accepts the
+  job and leaves the workflows as they are.
 - [ ] **When octomation/changelog-action#10 is released**: run connect of
   the changelog skill again and drop what the release workflow keeps by
   hand: the glob `.github/workflows/cd*.yml` that the paths filters of

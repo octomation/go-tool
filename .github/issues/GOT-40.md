@@ -49,7 +49,7 @@ error: failed to push some refs
 
 ## Out of scope
 
-- The announcement of a release in the changelog showcase: the job `changelog` of `cd.yml`.
+- The announcement of a release in the changelog showcase: the job `changelog` of `cd.hub.yml`.
 
 <!-- 2026-09-23T07:08Z https://github.com/octomation/go-tool/issues/556#issuecomment-5790588582
 Hook wiring (`.github/hooks` via `core.hooksPath`, and what to do with `bin/lib/git/hooks` + `GIT_HOOKS`) is tracked in octomation/makefiles#81.
