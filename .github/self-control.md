@@ -36,15 +36,6 @@ is proven or moved into an issue.
   keeps the Formula in `cd.yml`, and of the job `hub-check` in `ci.yml`.
   Proven when the skills write the condition themselves and report the
   regions up to date.
-- [ ] **On the first run of the workflow Hubs after the announcement moved
-  into it**, by hand from main for v1.1.0
-  (`gh workflow run cd.hub.yml --ref main -f tag=v1.1.0`: a run on the tag
-  takes the workflow of the tag, without the job), once the neighbours of
-  the v1.1.0 announcement are in both changelogs: the cards of brew, install
-  and vanity come out unchanged, and both rows of the job `changelog` find
-  the announcement of v1.1.0 equal to the one they build, with no warning
-  that it differs. A warning or a changed card goes into an issue with the
-  log of the run.
 - [ ] **When octolab/hugs#97 is released**: run connect of the hub skills
   again, so that a link step that fails is seen in the run and the
   announcement is not made without a link the release should carry. Until
