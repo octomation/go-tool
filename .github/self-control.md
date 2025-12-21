@@ -1,19 +1,11 @@
 # Self-control
 
-Open checks that outlive a working session: things to look at later, decisions
-that are waiting, and follow-ups that still need an issue. Each item says when
-to look, what proves it and what to do if it fails. An item is removed once it
-is proven or moved into an issue.
+Open checks that outlive a working session: things to look at later and
+decisions that are waiting. Each item says when to look, what proves it and
+what to do if it fails. An item is removed once it is proven.
 
 ## Watch
 
-- [ ] **After the Dependabot run on Monday 2026-12-21, then weekly until it
-  holds**: the log of the `go_modules in /tools` run lists the modules of the
-  `tool` directive among the dependencies it checks. That proves GitHub has
-  deployed dependabot/dependabot-core#17256, which lets version updates see
-  them; a pull request of the `tools` group follows once a tool has a newer
-  release that is at least seven days old. Until then `make go-tools-update`
-  updates the tools.
 - [ ] **On the first release of goreleaser/fileglob that builds with
   github.com/gobwas/glob v1**: return `github.com/goreleaser/goreleaser/v2` to
   the tools module next to golangci-lint and bring the `go-dist-check` target
@@ -22,14 +14,12 @@ is proven or moved into an issue.
   one module. Until then goreleaser-action alone builds the release. Proven
   when `make tools` installs goreleaser and `make go-dist-check` passes.
   `go-dist-installer` stays out: it needs godownloader, which is archived.
-- [ ] **After the first Dependabot pull request that changes only `go.mod`
-  and `go.sum`**: its checks show the jobs of CI. That proves the path
-  filters; if they are missing, file an issue with the links to the pull
-  request and its checks.
-- [ ] **File an issue**: find a replacement for CodeClimate, which the
-  template no longer uses, to report the quality of the code, also at the
-  level of a skill in octomation/maintainer, so that every repository made
-  from a template gets it the same way.
+- [ ] **Waiting for a decision: replace CodeClimate or bring it back.**
+  The template no longer uses CodeClimate, so nothing reports the quality
+  of the code. Choose the service that does, also at the level of a skill
+  in octomation/maintainer, so that every repository made from a template
+  gets it the same way. Proven when CI of the template reports the quality
+  of the code to that service.
 - [ ] **When octolab/hugs#94 is released**: run connect of the hub skills
   again and drop what the template keeps by hand outside their regions: the
   condition on `github.repository` of the job `hub` and of the step that
