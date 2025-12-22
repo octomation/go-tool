@@ -1,0 +1,146 @@
+---
+title: Distribution
+description: How a release reaches its users, from the GoReleaser archives and the Homebrew Formula to the install script and go install, and what to rename.
+---
+
+A release of the example reaches its users in four ways: the archives of the GitHub release, a Homebrew Formula, an install script and `go install`. GoReleaser builds the archives and writes the Formula. The workflow **Hubs** publishes the Formula and the install script.
+
+## GoReleaser
+
+`.goreleaser.yml` describes the build. The release workflow runs it with GoReleaser v2.20.5, and the CI job `Checking the release config` checks the file with the same version.
+
+```yaml filename=".goreleaser.yml"
+builds:
+  - id: tool
+    binary: tool
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    goarch:
+      - amd64
+      - arm64
+    goos:
+      - darwin
+      - linux
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
+    main: .
+```
+
+| Section | Result |
+| --- | --- |
+| `builds` | The binary `tool` for darwin and linux on amd64 and arm64, built with `CGO_ENABLED=0` and `-trimpath`. |
+| `archives` | One `tar.gz` per build, named `tool_<version>_<os>-<arch>`, with the binary and `LICENSE` inside. |
+| `checksum` | `checksums.txt` with the checksum of every archive. |
+| `brews` | The Formula `go-tool`, written to `dist/homebrew/Formula/go-tool.rb`. `skip_upload: true` keeps GoReleaser from pushing it. |
+| `release` | A tag with a hyphen becomes a prerelease. The title comes from the release note. |
+
+## The archives
+
+The release v1.1.0 of the template holds these files:
+
+```text
+tool_1.1.0_darwin-amd64.tar.gz
+tool_1.1.0_darwin-arm64.tar.gz
+tool_1.1.0_linux-amd64.tar.gz
+tool_1.1.0_linux-arm64.tar.gz
+checksums.txt
+```
+
+The version in a name is the tag without `v`. Keep one archive layout from release to release: the Formula and the install script are made from it.
+
+## Homebrew
+
+```sh
+brew install --formula octolab/tap/go-tool
+```
+
+GoReleaser writes the Formula from the `brews` section, with the address and the `sha256` of each archive of the release. The Formula:
+
+- installs the binary `tool`,
+- generates the shell completions from `tool completion`,
+- installs `LICENSE`,
+- tests the installation with `tool version`.
+
+The release job keeps `dist/homebrew` as the artifact `homebrew`. The job `Homebrew tap` of **Hubs** downloads it and publishes the Formula to `octolab/homebrew-tap` on stable tags only. The card of the Formula is on [brew.octolab.org](https://brew.octolab.org/catalog/go-tool/).
+
+`brews` is deprecated in GoReleaser, and it is still its only generator of a Formula. The CI job `Checking the release config` accepts this one deprecation and fails on any other.
+
+## Install script
+
+```sh
+curl -sSf https://install.octolab.org/go-tool | sh
+```
+
+```sh
+wget -qO- https://install.octolab.org/go-tool | sh
+```
+
+The script installs the latest release into `./bin`. Pass `-b` to choose another directory and a tag to pin the version:
+
+```sh
+curl -sSf https://install.octolab.org/go-tool | sh -s -- -b ~/.local/bin v1.0.0
+```
+
+The job `Install` of **Hubs** makes the script from `.goreleaser.yml` at the tag and checks every archive against the assets and the checksums file of the published release. Keep `.goreleaser.yml` at `version: 2` and keep `checksums.txt` in the release.
+
+<Callout type="info">Read a script before you pipe it into a shell. The hub publishes the script to the repository `octolab/install` and serves it from [install.octolab.org](https://install.octolab.org/).</Callout>
+
+## go install
+
+```sh
+go install go.octolab.org/template/tool@latest
+```
+
+It builds the binary `tool` from source and puts it into `GOBIN`, or into `GOPATH/bin` when `GOBIN` is not set. It needs Go 1.26 or newer. No linker flags are set, so `tool version` prints `dev`. A tag pins the version:
+
+```sh
+go install go.octolab.org/template/tool@v1.1.0
+```
+
+`go.octolab.org/template/tool` is a vanity import path: [go.octolab.org](https://go.octolab.org/) serves it, and the job `Vanity` of **Hubs** publishes the card of the module there.
+
+## In your repository
+
+| Channel | Works when |
+| --- | --- |
+| Archives and `checksums.txt` on the GitHub release | From your first tag. |
+| `go install <your module>@latest` | For a public repository, at any time. A tag gives the build a version to ask for. |
+| Homebrew Formula | After the project is connected to a tap. Until then GoReleaser writes the Formula in the release run and nothing publishes it. |
+| Install script | After the project is connected to the install hub. |
+
+[Releasing](/docs/release/) says how to connect the hubs.
+
+## Rename the example
+
+`.goreleaser.yml` opens with the comment that the generated project replaces the names below it:
+
+| Key | Template value |
+| --- | --- |
+| `project_name` | `tool`, the prefix of every archive name |
+| `builds`: `id`, `binary` | `tool` |
+| `archives`: `id`, `ids` | `tool` |
+| `brews`: `name` | `go-tool`, the name in `brew install` |
+| `brews`: `ids`, `description`, `homepage` | `tool`, the description and the site of the template |
+| `brews`: `repository` | `octolab/homebrew-tap` |
+| `brews`: `install`, `test` | The lines that name the binary `tool` |
+
+## Try it without a release
+
+A run of **Continuous delivery** by hand on a branch builds a snapshot and publishes nothing:
+
+```sh
+gh workflow run cd.yml --ref my-branch
+```
+
+With GoReleaser installed, the same build runs locally and leaves everything in `dist/`:
+
+```sh
+goreleaser release --snapshot --clean
+```
+
+<Cards>
+  <Card title="Releasing" href="/docs/release/">The note, the tag and the workflows behind them.</Card>
+  <Card title="Upkeep" href="/docs/upkeep/">What keeps the release tools current.</Card>
+</Cards>

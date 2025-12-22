@@ -1,0 +1,102 @@
+---
+title: CI
+description: Which workflows run on a pull request and on a push to main, on which Go versions, what each job proves, and how to reproduce a failure locally.
+---
+
+Three workflows check a change. Each starts only when the change touches the files it reads, on a pull request to `main` and on a push to `main`.
+
+## What starts when
+
+| Workflow | File | Starts when these change |
+| --- | --- | --- |
+| Continuous integration | `ci.yml` | Go files, `go.mod`, `go.sum`, `Makefile`, `Taskfile`, `.golangci.yml`, `.goreleaser.yml`, `ci.yml` and the `cd*.yml` workflows, `AGENTS.md`, `README.md`, `docs/content/changelog/`, `docs/public/` |
+| Tools validation | `tools.yml` | `tools/go.mod`, `tools/go.sum`, Go files in `tools/`, `Makefile`, `go.mod`, `.github/workflows/`, `.github/actions/`, `.github/scripts/`, `README.md`, `docs/content/` |
+| Documentation delivery | `cd.docs.yml` | `docs/`, `Taskfile`, `bin/lib/`, `.github/actions/`, the workflow itself |
+
+All three also run on day 1 of every month at 07:00 UTC, and by hand:
+
+```sh
+gh workflow run ci.yml
+```
+
+Every job runs on `ubuntu-24.04`.
+
+## Continuous integration
+
+| Job | Go | Steps | Proves |
+| --- | --- | --- | --- |
+| `Linting` | 1.27.x | `make tools`, golangci-lint v2.16.0, `make go-check go-deps-check go-deps-tidy go-generate git-check`, `make tool-pins-check` | The code passes the linters and compiles with its tests. The modules verify and have no known vulnerability. `go mod tidy` and `go generate` change nothing. The pinned versions agree. |
+| `Testing` | 1.x, 1.26.x, 1.27.x | `make env deps`, `make go-check`, `make test`, `make install` | The tests pass with the race detector on each Go. `make install` builds exactly one binary. |
+| `Checking the release config` | none | `goreleaser check` with the GoReleaser version of `cd.yml`, v2.20.5 | `.goreleaser.yml` is valid for the version that releases. One deprecation is accepted: `brews`. |
+| `Hubs` | the `go` line of `go.mod` | `command: check` of the hub actions | What the hubs would show. It runs only in `octomation/go-tool` and is skipped in your repository. |
+| `Notifying` | none | The local action `notify` | Nothing. It posts the result to Slack when the secret `SLACK_WEBHOOK` is set. Pull requests get no notification. |
+
+On Go 1.27 the job `Testing` runs `make test-with-coverage` in place of `make test`: the tests with the build tag `integration` and a coverage profile. The profile `c.out` is kept as the artifact `code-coverage-report` of the run. It is uploaded to no service.
+
+The matrix does not stop at the first failure: each Go version reports its own result.
+
+## Go versions
+
+| Where | Version |
+| --- | --- |
+| `go.mod`, `tools/go.mod` | `go 1.26.0` |
+| `GO_VERSIONS` in the `Makefile` | `1.26 1.27` |
+| The test matrix | `1.x`, `1.26.x`, `1.27.x` |
+| The lint job, Tools validation and the release workflow | `1.27.x` |
+
+The project supports the two latest Go lines. `go.mod` names the older one, and `1.x` in the matrix tests the newest Go release as soon as it is out. To move to a new line, change `GO_VERSIONS`, the `go` lines, the matrices and every `go-version` of the workflows, then run `make tool-pins-check`: it prints each place that was missed.
+
+## Tools validation
+
+One job, `Checking`, on Go 1.27.x:
+
+| Step | Runs | Proves |
+| --- | --- | --- |
+| `Install and check tools` | `make tools` | The tools module installs, one binary per `tool` directive. |
+| `Check git state` | `make go-tools-tidy generate git-check` | `tools/go.mod` is tidy and the generated code is committed. |
+| `Check tool pins` | `make tool-pins-check` | The workflows, the `Makefile` and the docs name the versions the modules require. |
+| `Test the scripts` | `node --test .github/scripts/*.test.mjs` | The checker itself works. |
+| `Check tools` | `make go-tools-check` | The tools verify and `govulncheck` finds no known vulnerability in them. |
+
+A vulnerability in a tool fails this workflow only, never Continuous integration or a release.
+
+## Documentation delivery
+
+| Job | Runs | When |
+| --- | --- | --- |
+| `Building` | Node.js 24, `./Taskfile docs npm ci`, `./Taskfile docs build` as a static export into `docs/dist` | Always. |
+| `Deploying` | Deploys the build to GitHub Pages | On `main` only, never on a pull request. |
+
+A pull request builds the site and deploys nothing. A deployment from `main` runs to the end; on other branches a newer run cancels the older one.
+
+## Read a failure
+
+Open the failed job, find the first red step, and run its command locally.
+
+| Job and step | What failed | Reproduce |
+| --- | --- | --- |
+| `Linting`, `Run linter` | A linter reported an issue. | `make lint` |
+| `Linting`, `Run fast check the state` | The code or a test does not compile, a module fails `go mod verify`, `govulncheck` found a vulnerability, or `go mod tidy` or `go generate` changed a file. | `make go-check go-deps-check go-deps-tidy go-generate git-check` |
+| `Linting`, `Check tool pins` | A workflow, the `Makefile` or a page names a Go or tool version the modules do not have. | `make tool-pins-check` |
+| `Testing (1.26.x)`, `Run tests` | A test fails on that Go, or the tests of a package run longer than one second. | `make go-1.26`, then `make test` inside |
+| `Testing (1.27.x)`, `Run tests with coverage report` | A test fails, the ones with the tag `integration` included. | `make test-with-coverage` |
+| `Testing`, `Check installation` | `make install` fails, or does not build exactly one binary. | `make install` |
+| `Checking the release config` | `.goreleaser.yml` is invalid, or uses something deprecated other than `brews`. | `goreleaser check` with GoReleaser v2.20.5 |
+| `Tools validation`, any step | See the table of its steps. | The command of the step |
+| `Documentation delivery`, `Build the documentation` | A page does not compile. | The two commands below |
+
+`git-check` fails on a dirty tree. When it fails in CI, run `make go-deps-tidy go-generate` locally and commit what changed.
+
+The site build of the workflow, locally:
+
+```sh
+./Taskfile docs npm ci
+TARGET=static SITE_URL=https://my-org.github.io/my-tool/ BASE_PATH=/my-tool ./Taskfile docs build
+```
+
+<Callout type="agent">Before you push, commit and run the line of the lint job: `make go-check go-deps-check go-deps-tidy go-generate git-check`. Then run `make check` and `make tool-pins-check`. Together they cover what `Linting` and `Testing` run on one Go version.</Callout>
+
+<Cards>
+  <Card title="Releasing" href="/docs/release/">A note plus a signed tag.</Card>
+  <Card title="Upkeep" href="/docs/upkeep/">What keeps the repository healthy between changes.</Card>
+</Cards>

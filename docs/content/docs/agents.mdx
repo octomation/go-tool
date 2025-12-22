@@ -1,0 +1,127 @@
+---
+title: For agents
+description: How a coding agent works in a repository made from the template, with AGENTS.md and its blocks, the order of the first steps, and the rules to keep.
+---
+
+A coding agent works here as an engineer does, with one file to read first: `AGENTS.md` at the root of the repository.
+
+## What AGENTS.md holds
+
+| Part | Says |
+| --- | --- |
+| The opening | What the repository is, and that `.github/self-control.md` keeps the open checks. It also says how to read the examples: as a scaffold that shows what a project can do, not as defects to remove. |
+| `Releases` | A release is a signed annotated tag `vX.Y.Z` on `main` with its note in `docs/content/changelog/vX.Y.Z.md`, pushed to `origin`. |
+| Block `hub:presentation` | What the hubs build the card of the project from: the description, the website and the topics of the repository, the opening of the README, `docs/public/thumb.png` and `docs/public/icon.svg`. What to do for every release. |
+| Block `hub:brew` | How the Formula reaches the Homebrew tap. |
+| Block `hub:changelog` | How a release is announced, the format of the note, the command that previews it. |
+| Block `hub:install` | How the install script is made and published. |
+| Block `hub:vanity` | How the Go module gets its card and its import path. |
+
+## The blocks
+
+A block is the text between two HTML comments:
+
+```text
+<!-- hub:brew v1 -->
+### Homebrew tap
+...
+<!-- /hub:brew -->
+```
+
+The hub skills keep the blocks. Do not edit inside them: write the rules of the project outside. The workflows mark the same ownership with comments, as in this region of `ci.yml`:
+
+```yaml filename=".github/workflows/ci.yml"
+      # hub:check:install v1
+      - name: Check install
+        if: ${{ !cancelled() }}
+        uses: octomation/install-action@c6dd7d69429b2f4bfb6d6397e24e17f6bab6e5d8 # v0.4.0
+        with:
+          command: check
+          catalog-repository: octolab/install
+          version-command: tool version
+      # /hub:check:install
+```
+
+A skill rewrites its regions on every run. One region is kept by hand: `hub:publish:changelog` in `cd.hub.yml`.
+
+## First steps
+
+<Steps>
+
+### Read
+
+Read `AGENTS.md`, `.github/self-control.md` and `.github/workflows/README.md` before the first change.
+
+### Rename the module
+
+```sh
+./Taskfile init github.com/my-org/my-tool
+```
+
+On Linux run the three commands of [Quick start](/docs/) in its place: `init` relies on BSD `find`.
+
+### Set up and take a baseline
+
+```sh
+make setup
+make
+```
+
+Both must pass before you change code. `make` is the linter and the tests.
+
+### Replace the example
+
+Follow the tables of [What's in the box](/docs/tour/): the root command and the demo commands, the names in `.goreleaser.yml`, `pages.cname` in `.github/settings.json`, `notes-url` in `cd.yml`, the README, the pages and the notes in `docs/content/`. Remove `.github/issues/`, `.github/roadmap/` and `.github/reviews/`: they belong to the template.
+
+### Rewrite the opening of AGENTS.md
+
+Name the module and the purpose of the project in the first paragraph. Keep the section `Releases`. Leave the hub blocks as they are.
+
+### Verify as CI does
+
+```sh
+make go-check go-deps-check go-deps-tidy go-generate
+make check
+make tool-pins-check
+```
+
+The lint job of CI ends the first line with `git-check`, which fails on any uncommitted or untracked change. Run it after the commit, and push when it passes:
+
+```sh
+make git-check
+```
+
+</Steps>
+
+## Rules to keep
+
+- **Examples are a scaffold.** Replace them with the code of the project. Do not report them as defects.
+- **One source for versions.** `GO_VERSIONS` in the `Makefile`, the `go` line of `go.mod` and `tools/go.mod` set the versions. After a change of a Go or tool version in a workflow, the `Makefile` or a page, run `make tool-pins-check`.
+- **The pinned tools only.** Make targets put `bin/<os>/<arch>/` first on `PATH`. Do not install another golangci-lint or goimports.
+- **Pin actions.** A new `uses:` names a full commit, with the tag in a comment.
+- **Least permissions.** A workflow starts with `contents: read`. A job asks for what it needs.
+- **Hub regions are not yours.** Do not edit between `# hub:` markers or inside the blocks of `AGENTS.md`.
+- **No cleanup runs.** Do not start the cleanup workflows to try them: they delete data.
+- **Open checks go to the list.** What must be looked at after the session goes to `.github/self-control.md`, with what proves it.
+- **The tag belongs to the maintainer.** A release tag is signed with a key that GitHub verifies. Prepare the note and the checks, and leave the tag unless you were asked to make it.
+
+## Commands that wait for input
+
+Every Make target and Taskfile command on these pages runs without input, except these:
+
+| Command | Why |
+| --- | --- |
+| `make go-1.26`, `make go-1.27` | They open an interactive shell in a container. |
+| `./Taskfile set_github_token` | It asks for a token. |
+| `./Taskfile docs dev`, `./Taskfile docs start`, `./Taskfile docs` | They start a server and do not return. |
+
+Git ignores the local files of agents: `.agents`, `.claude`, `.codex` and `.mcp.json`.
+
+## Planned
+
+Agent skills that deploy a project from the template are planned for the next releases. Today `AGENTS.md` and this page are the path.
+
+<Cards>
+  <Card title="Quick start" href="/docs/">The same first steps with their effects.</Card>
+  <Card title="What's in the box" href="/docs/tour/">What to replace and what to keep.</Card>
+</Cards>

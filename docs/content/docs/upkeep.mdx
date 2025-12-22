@@ -1,0 +1,116 @@
+---
+title: Upkeep
+description: What keeps the repository healthy between changes, from Dependabot groups and cleanup workflows to the daily doctor, pinned actions and minimal permissions.
+---
+
+The repository maintains itself on a schedule. You review what it proposes and fix what it reports.
+
+## The schedule
+
+All times are UTC.
+
+| When | What | Does |
+| --- | --- | --- |
+| Monday, 05:00 | Dependabot | Proposes the updates of the week. |
+| Every day, 06:00 | Repository doctor, `doctor.yml` | Checks GitHub Pages, the live site, the pinned versions and the tokens of the hubs. |
+| Every day, 06:00 | Stale issues cleanup, `cleanup.stale.yml` | Marks and closes inactive issues and pull requests. |
+| Every day, 06:00, and when a pull request closes | Pull request caches cleanup, `cleanup.pulls.yml` | Deletes the caches of closed pull requests. |
+| Day 1 of the month, 06:00 | Workflow caches cleanup, `cleanup.caches.yml` | Deletes every Actions cache. Workflow caches warmup, `warmup.caches.yml`, refills them right after. |
+| Day 1 of the month, 07:00 | CI, Tools validation, Documentation delivery | Prove that the repository still builds without a change. |
+| Day 2 of the month, 06:00 | Workflow runs cleanup, `cleanup.runs.yml` | Deletes completed runs older than 7 days. |
+
+## Dependabot
+
+`.github/dependabot.yml` has four entries:
+
+| Ecosystem | Directory | Group | Commit prefix |
+| --- | --- | --- | --- |
+| `github-actions` | `/` and `/.github/actions/*` | `actions` | `ci/cd` |
+| `gomod` | `/` | `modules` | `feat` |
+| `npm` | `/docs/` | `docs` | `docs` |
+| `gomod` | `/tools/` | `tools` | `tools` |
+
+- **Cooldown.** `default-days: 7`: an update is proposed a week after its release.
+- **Groups.** The minor and patch updates of an entry come as one pull request. A major update comes alone. The group `tools` takes every update, major ones included.
+- **Security.** Security updates have groups of their own: `actions-security`, `modules-security`, `docs-security` and `tools-security`.
+- **Limit.** At most 30 open pull requests per entry.
+
+Each pull request runs the workflows that read the changed files, so CI tells you whether the update is safe. Two cases need a hand:
+
+- An update of the tools moves golangci-lint in `tools/go.mod` only. The step `Check tool pins` then fails until the `version` of the lint step in `ci.yml` names the same release.
+- An update of an action changes the commit and its version comment together. Read what changed upstream before you merge.
+
+## Cleanups
+
+| Workflow | Deletes | Keeps |
+| --- | --- | --- |
+| Workflow caches cleanup | Every cache, with `gh cache delete --all`. | Nothing. The warmup refills the Go modules for each Go of the matrix, the tools and the npm cache of the site. |
+| Pull request caches cleanup | The caches of pull requests that are closed or merged. | The caches of open pull requests. |
+| Workflow runs cleanup | On schedule, completed runs of every workflow older than 7 days. By hand, the runs of the workflow you choose, with nothing kept. | Active runs. |
+| Stale issues cleanup | Nothing at first: it labels an issue or pull request `status: stale` after 30 days without activity, and closes it 7 days later. It deletes the branch of a pull request it closes. | Anything with an assignee, a milestone or the label `status: pending`. |
+
+<Callout type="warning">Do not start a cleanup by hand to try it: it deletes data. Workflow runs cleanup has the input `dry_run`, which only logs what it would delete.</Callout>
+
+## The doctor
+
+`doctor.yml` runs every day and by hand. Nothing triggers a workflow when the domain of GitHub Pages changes, so the doctor is what catches a site built for the old address.
+
+| Step | Checks |
+| --- | --- |
+| `Compare the Pages settings with GitHub` | Pages builds from GitHub Actions, with the domain and the HTTPS enforcement that `.github/settings.json` declares. |
+| `Check the live site` | The site serves its pages, its assets and its own 404 page, over HTTPS only, and names itself by its address. With a custom domain, the default address redirects to it. |
+| `Check tool pins` | `make tool-pins-check`. |
+| `Check the Releaser credentials` and the token steps | A token can be minted for every hub. Without the secrets it warns and skips them. |
+
+Run the first three locally:
+
+```sh
+make doctor
+```
+
+It needs Node.js 22 or later and a GitHub token: `GH_TOKEN`, or the one of `gh auth token`. Each problem is printed with what to fix and where:
+
+```text
+settings: Pages domain is the default, .github/settings.json says go-tool.octolab.org; align them (https://github.com/my-org/my-tool/settings/pages), then rebuild: gh workflow run cd.docs.yml
+```
+
+A repository made from the template gets this report until it sets its own `pages.cname` in `.github/settings.json`, or deletes the key.
+
+## Pinned actions
+
+Every third-party action, `actions/*` included, is pinned to the full commit of its release tag, with the tag in a comment:
+
+```yaml
+uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+```
+
+A moved tag cannot change the code that runs with a token of the repository. Write new steps the same way: Dependabot keeps the commit and the comment in step.
+
+## Permissions
+
+Every workflow starts with `contents: read` and nothing else. A job that needs more asks for it:
+
+| Job | Asks for | To |
+| --- | --- | --- |
+| `Releasing` in `cd.yml` | `contents: write` | Create the GitHub release. |
+| `Building` in `cd.docs.yml` | `pages: read` | Read the address of the site. |
+| `Deploying` in `cd.docs.yml` | `pages: write`, `id-token: write` | Deploy to GitHub Pages. |
+| `Diagnosing` in `doctor.yml` | `pages: read` | Read the Pages settings. |
+| `Deleting` in the cache and run cleanups | `actions: write`, and `pull-requests: read` in `cleanup.pulls.yml` | Delete caches and runs, and read the state of a pull request. |
+| `Checking` in `cleanup.stale.yml` | `actions: write`, `contents: write`, `issues: write`, `pull-requests: write` | Label, close, and delete the branch. |
+
+## Secrets
+
+| Secret | Used by | Without it |
+| --- | --- | --- |
+| `SLACK_WEBHOOK` | The `Notifying` job of the workflows | No notification is sent. Nothing fails. |
+| `OCTOLAB_RELEASER_CLIENT_ID`, `OCTOLAB_RELEASER_KEY` | **Hubs** and the doctor | The doctor warns and skips the tokens. The job `Install` warns and publishes nothing, and the other hub jobs fail when they mint their tokens. |
+
+## Open checks
+
+`.github/self-control.md` lists the checks that outlive a working session: what to look at later, what proves it, what to do if it fails. An item is removed once it is proven. Keep your own list there.
+
+<Cards>
+  <Card title="For agents" href="/docs/agents/">How a coding agent works in the repository.</Card>
+  <Card title="Releasing" href="/docs/release/">A note plus a signed tag.</Card>
+</Cards>

@@ -1,0 +1,145 @@
+---
+title: Quick start
+description: Create a repository from the template, rename the module, run the checks and push to a green CI run, in seven steps.
+---
+
+You need Git, Make, Bash 4 or newer and Go 1.26 or newer. The GitHub CLI `gh` is optional. Node.js 24 is needed only to build the documentation site, Docker only to run the checks on another Go version.
+
+<Steps>
+
+### Create the repository
+
+<Tabs items={['Button', 'GitHub CLI']}>
+  <Tab>
+
+    Open [github.com/octomation/go-tool/generate](https://github.com/octomation/go-tool/generate), or press **Use this template** on the [repository page](https://github.com/octomation/go-tool). Choose the owner and the name, then create the repository.
+
+  </Tab>
+  <Tab>
+
+    ```sh
+    gh repo create my-org/my-tool --template octomation/go-tool --public --clone
+    ```
+
+  </Tab>
+</Tabs>
+
+The new repository starts with the files of the template in one commit. It has no tags and no releases.
+
+### Clone it
+
+```sh
+git clone https://github.com/my-org/my-tool.git
+cd my-tool
+```
+
+With `--clone` the GitHub CLI has cloned it already: only change the directory.
+
+### Rename the module
+
+The template is the module `go.octolab.org/template/tool`. The Taskfile command `init` renames it. Run it from the root of the repository:
+
+<Tabs items={['macOS', 'Linux']}>
+  <Tab>
+
+    ```sh
+    ./Taskfile init github.com/my-org/my-tool
+    ```
+
+  </Tab>
+  <Tab>
+
+    ```sh
+    go mod edit -module github.com/my-org/my-tool
+    find . -type f -name '*.go' -exec sed -i 's|go.octolab.org/template/tool|github.com/my-org/my-tool|g' {} +
+    make tools format
+    ```
+
+  </Tab>
+</Tabs>
+
+`init` reads the current path with `go list -m` and then does three things:
+
+1. `go mod edit -module` writes the new path into `go.mod`.
+2. `sed` replaces the old path with the new one in every `.go` file below the current directory.
+3. `make tools format` installs the pinned tools into `bin/<os>/<arch>/` and runs `goimports` with the new path as the local import prefix.
+
+The Linux tab runs the same three steps by hand: `init` selects the files with `find . -type file`, which BSD `find` accepts and GNU `find` rejects.
+
+The Taskfile needs Bash 4 or newer. On the Bash 3.2 that macOS ships it stops with `bash version 4 or higher is required`: put a newer Bash first on `PATH`.
+
+`init` changes Go code and `go.mod` only. The binary name in `.goreleaser.yml`, the root command in `internal/command/root.go`, the README and the site still name the template: [What's in the box](/docs/tour/) lists every such place.
+
+### Set up
+
+```sh
+make setup
+```
+
+It sets `core.autocrlf` to `input`, copies the Git hooks `pre-commit`, `pre-push` and `post-merge` into `.git/hooks`, downloads the modules and installs the pinned tools. From now on a commit compiles the code and its tests with `make go-check`, and a push runs the linter and the tests with `make check`.
+
+### Run the checks
+
+```sh
+make
+```
+
+The default target is `check`: `golangci-lint run ./...`, then `go test -race` on every package. Then run the example command:
+
+```sh
+go run . stdout Hello, world!
+```
+
+```text
+Hello, world!
+```
+
+### Push
+
+```sh
+git add -A
+git commit -m "feat: rename the module"
+git push
+```
+
+The `pre-push` hook runs `make check` first. On GitHub the push starts two workflows:
+
+- **Continuous integration** runs the jobs `Linting`, `Testing` on Go 1.26, Go 1.27 and the latest Go release, and `Checking the release config`. The job `Hubs` is skipped: it runs only in `octomation/go-tool`.
+- **Tools validation** runs because `go.mod` changed.
+
+```sh
+gh run list --limit 5
+```
+
+### Turn on the site
+
+The documentation in `docs/` is deployed to GitHub Pages from `main`.
+
+1. In the settings of the repository open **Pages** and set **Source** to **GitHub Actions**.
+2. In `.github/settings.json` set `pages.cname` to your domain, or delete the key to use `https://<owner>.github.io/<repo>/`. The daily doctor compares this file with GitHub.
+3. Commit, push, and start the deployment:
+
+```sh
+gh workflow run cd.docs.yml
+```
+
+Until Pages is enabled, **Documentation delivery** fails on `main` at the step `Set up GitHub Pages`.
+
+</Steps>
+
+## What you have now
+
+- Your own module path, with the example command still in place.
+- Local hooks that stop a commit that does not compile and a push that fails the linter or the tests.
+- CI on every pull request and push to `main` that touches the code, on Go 1.26, Go 1.27 and the latest release.
+- A documentation site that redeploys when `docs/` changes on `main`.
+- Dependabot, the cleanup workflows and a daily doctor, all on a schedule.
+
+Next, replace the example with your own command and cut the first release.
+
+<Callout type="agent">Steps 3 to 6 take no input: run them in order and stop at the first non-zero exit code. Step 7 changes the settings of the repository on GitHub: leave it to the owner unless you were asked to do it.</Callout>
+
+<Cards>
+  <Card title="What's in the box" href="/docs/tour/">What to replace and what to keep.</Card>
+  <Card title="The example CLI" href="/docs/commands/">Add your first command.</Card>
+</Cards>

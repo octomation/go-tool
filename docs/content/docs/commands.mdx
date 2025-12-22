@@ -1,0 +1,257 @@
+---
+title: The example CLI
+description: How the example command tool is built with Cobra, what each of its commands prints, how the build sets the version, and how to add a command.
+---
+
+The template ships a working CLI named `tool`. It is the example to replace: it shows the layout, the output streams, the version and the completions that your own commands get.
+
+## Layout
+
+```text
+main.go                        builds the root command, adds version, runs it
+internal/command/root.go       New() returns the root command
+internal/command/demo/         one file and one constructor per command
+internal/config/features.go    the features of the build
+```
+
+`main.go` does the wiring:
+
+- `command.New()` returns the root command. `main` gives it `color.Output` and `color.Error`, the color-aware streams of `github.com/fatih/color`.
+- `cobra.NewVersionCommand` from `go.octolab.org/toolkit/cli/cobra` adds the command `version`.
+- `safe.Do` from `go.octolab.org/safe` runs the root command and turns a panic into an error. `shutdown` reports it and exits with 1.
+
+Every command is a function that returns a `*cobra.Command`, such as `demo.Stdout()`. The root command adds them in `internal/command/root.go`.
+
+## Run it
+
+```sh
+make install
+source bin/activate
+tool --help
+```
+
+`make install` builds the binary into `bin/<os>/<arch>/`, and `bin/activate` puts that directory on `PATH`. The binary takes the last element of the module path as its name: `tool` here, `my-tool` after a rename to `github.com/my-org/my-tool`. Without an install, `go run . --help` does the same.
+
+```text
+An example of a typical CLI tool written in Go, made from the template octomation/go-tool.
+
+Usage:
+  tool [command]
+
+Available Commands:
+  completion  Generate the autocompletion script for the specified shell
+  help        Help about any command
+  panic
+  stderr
+  stdout
+  version     show application version
+
+Flags:
+  -h, --help   help for tool
+
+Use "tool [command] --help" for more information about a command.
+```
+
+`tool` without a command prints the same help. The three demo commands set no `Short` text, so their lines are empty: set `Short` in your commands.
+
+## The commands
+
+| Command | Does |
+| --- | --- |
+| `tool stdout [message]` | Prints the message to stdout. Without a message it prints `stdout content`. |
+| `tool stderr [message]` | Prints the message to stderr. Without a message it prints `stderr content`. |
+| `tool panic [message]` | Panics with the message, `unexpected panic` by default. `main` recovers, reports and exits with 1. |
+| `tool version` | Prints the version, the build date, the commit, the Go version, the platform and the features. |
+| `tool completion <shell>` | Prints the completion script for `bash`, `zsh`, `fish` or `powershell`. |
+| `tool help [command]` | Prints the help of a command. |
+
+```sh
+tool stdout Hello, world!
+```
+
+```text
+Hello, world!
+```
+
+```sh
+tool stderr 2>/dev/null
+tool stderr
+```
+
+```text
+stderr content
+```
+
+The first call prints nothing: the message goes to stderr. A panic is reported on stderr, and a stack trace follows these three lines:
+
+```sh
+tool panic
+```
+
+```text
+recovered: unexpected panic
+---
+unexpected panic occurred
+```
+
+## The version
+
+```sh
+go run . version
+```
+
+```text
+tool:
+  version     : dev
+  build date  : unknown
+  git hash    : unknown
+  go version  : go1.27.5
+  go compiler : gc
+  platform    : darwin/arm64
+  features    : boilerplate=true
+```
+
+The first line is the name of the root command. `go version` and `platform` are those of the toolchain and of the machine. `features` comes from `internal/config/features.go`.
+
+The version, the date and the commit are three variables of `main.go` with the defaults `dev`, `unknown` and `unknown`. The build replaces them with `-X` linker flags:
+
+```makefile filename="Makefile"
+LDFLAGS ?= -ldflags "-s -w -X main.version=$(RELEASE) -X main.commit=$(COMMIT) -X main.date=$(DATE)"
+```
+
+```yaml filename=".goreleaser.yml"
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.Commit}} -X main.date={{.Date}}
+```
+
+| Build | version | build date | git hash |
+| --- | --- | --- | --- |
+| `go run .`, `go build`, `go install <module>@<version>` | `dev` | `unknown` | `unknown` |
+| `make install`, `make go-build` | The latest tag that `git describe --tags` finds, such as `v1.1.0` | UTC time, such as `2026-12-18T11:26:13UTC` | The short commit |
+| A release built by GoReleaser | The tag without `v`, such as `1.1.0` | The time of the build in RFC 3339 | The full commit |
+
+Before the first tag `git describe --tags` finds nothing, so a `make install` build prints an empty version.
+
+## Completions
+
+Cobra adds the command `completion` by itself. Load the script in the current shell:
+
+```sh
+source <(tool completion bash)
+```
+
+```sh
+source <(tool completion zsh)
+```
+
+`tool completion bash --help` says how to load it in every new session. The Homebrew Formula installs the completions, see [Distribution](/docs/distribution/).
+
+## Add a command
+
+<Steps>
+
+### Write the constructor
+
+One file, one function that returns the command. `greet` is the example here:
+
+```go filename="internal/command/greet.go"
+package command
+
+import "github.com/spf13/cobra"
+
+// Greet returns a command that greets by name.
+func Greet() *cobra.Command {
+	var name string
+
+	command := cobra.Command{
+		Use:   "greet",
+		Short: "print a greeting",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cmd.Println("Hello, " + name)
+			return nil
+		},
+	}
+	command.Flags().StringVar(&name, "name", "world", "whom to greet")
+
+	return &command
+}
+```
+
+Write through `cmd.Println` and `cmd.PrintErrln`, not through `fmt`: they use the streams that `main` sets, and a test can replace them.
+
+### Add it to the root command
+
+```go filename="internal/command/root.go"
+	command.AddCommand(
+		demo.Panic(),
+		demo.Stderr(),
+		demo.Stdout(),
+		Greet(),
+	)
+```
+
+### Test it
+
+```go filename="internal/command/greet_test.go"
+package command_test
+
+import (
+	"bytes"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	. "github.com/my-org/my-tool/internal/command"
+)
+
+func TestGreet(t *testing.T) {
+	var out bytes.Buffer
+
+	cmd := Greet()
+	cmd.SetOut(&out)
+	cmd.SetArgs([]string{"--name", "Gopher"})
+
+	require.NoError(t, cmd.Execute())
+	assert.Equal(t, "Hello, Gopher\n", out.String())
+}
+```
+
+The import path is your module path.
+
+### Check and run
+
+```sh
+make
+go run . greet --name Gopher
+```
+
+```text
+Hello, Gopher
+```
+
+</Steps>
+
+## Errors and exit codes
+
+| What happens | Output | Exit code |
+| --- | --- | --- |
+| The command returns no error | Its own output | 0 |
+| `RunE` returns an error | `Error: <message>` on stderr. No usage text follows: the root command sets `SilenceUsage`. | 1 |
+| The command panics | The report of the panic on stderr | 1 |
+| `tool --help`, or `tool` alone | The help on stdout | 0 |
+
+## Remove the demo
+
+1. Delete `internal/command/demo/` and its three lines in `internal/command/root.go`.
+2. Set `Use`, `Short` and `Long` of the root command.
+3. Replace the list in `internal/config/features.go` with your features.
+4. Rename the binary in `.goreleaser.yml`, see [Distribution](/docs/distribution/).
+
+<Callout type="agent">Keep the command `version`: the Homebrew Formula tests the binary with `tool version`, and the workflows give the same command to the install hub as the one that prints the version.</Callout>
+
+<Cards>
+  <Card title="CI" href="/docs/ci/">What checks the code on GitHub.</Card>
+  <Card title="Distribution" href="/docs/distribution/">How the binary reaches its users.</Card>
+</Cards>

@@ -1,0 +1,138 @@
+---
+title: Releasing
+description: Write and check the release note, push a signed tag, and see what the workflows publish from it, where, and how to rerun them.
+---
+
+You make two things by hand: a note in `docs/content/changelog/vX.Y.Z.md` and a signed annotated tag `vX.Y.Z` on `main`. The workflows build and publish the rest.
+
+<Steps>
+
+### Write the note
+
+```text filename="docs/content/changelog/v0.1.0.md"
+---
+title: v0.1.0 — First commands.
+description: One line, at most 400 characters, that says what the release brings.
+---
+
+# v0.1.0 — First commands.
+
+What changed, for the people who use the tool.
+```
+
+- The first heading is `# vX.Y.Z — Slogan.`, with a slogan of at most 48 characters. It becomes the title of the GitHub release, and the rest of the note becomes its body.
+- The front matter is optional. A `title` must equal the heading.
+- The site finds the note by its file name: the releases page lists every `vX.Y.Z.md` of the folder, newest first, and nothing else has to be edited.
+- Remove the notes of the template, `v1.0.0.md` and `v1.1.0.md`, before your first release.
+
+### Check it
+
+```sh
+npx --yes github:octomation/changelog-action#b8f84e5eb6426046b8c981df3b0ed41fc1a4f7e2 preview --tag v0.1.0 --notes-url 'https://my-org.github.io/my-tool/changelog/{tag}/'
+```
+
+The commit is the release v0.4.1 of the action, the one the workflows pin. The command prints what the release would announce, and refuses a note that breaks the rules. The release workflow runs the same check and stops before anything is published. The check also reads the picture `docs/public/thumb.png`.
+
+Then run what the release runs before it publishes, on a committed tree:
+
+```sh
+make go-check go-deps-check go-deps-tidy go-generate git-check test
+```
+
+### Bring the note to main
+
+Commit the note and merge it. The push to `main` runs CI and redeploys the site, where the note gets the page `/changelog/v0.1.0/`.
+
+### Tag and push
+
+```sh
+git switch main
+git pull
+git tag -s v0.1.0 -m "v0.1.0 — First commands."
+git push origin v0.1.0
+```
+
+`-s` makes an annotated tag signed with your key. Use a key that GitHub verifies: the hubs refuse a lightweight or unverified tag.
+
+</Steps>
+
+## What the tag starts
+
+The tag starts **Continuous delivery**, `cd.yml`. Its job `Releasing` does this in order:
+
+1. `Check the release note` reads the note of the tag and takes the title and the body of the release from it. A stable tag without a valid note stops here.
+2. It sets up Go 1.27.x and installs the tools with `make tools`.
+3. It runs `make go-check go-deps-check go-deps-tidy go-generate git-check test`.
+4. GoReleaser v2.20.5 builds the binaries and publishes the GitHub release.
+
+The GitHub release is titled `v0.1.0 — First commands.`, and GoReleaser uploads five files to it:
+
+```text
+tool_0.1.0_darwin-amd64.tar.gz
+tool_0.1.0_darwin-arm64.tar.gz
+tool_0.1.0_linux-amd64.tar.gz
+tool_0.1.0_linux-arm64.tar.gz
+checksums.txt
+```
+
+Tags release one after the other. If you push a third tag while one release runs and another waits, GitHub cancels the waiting one: release its tag with a run by hand.
+
+<Callout type="warning">In a repository made from the template the release ends here. The job `hub` runs only when the repository is `octomation/go-tool`, so your tag publishes the GitHub release and nothing goes to the hubs.</Callout>
+
+## The hubs
+
+In `octomation/go-tool` the job `hub` then calls the workflow **Hubs**, `cd.hub.yml`, with the stable tag. Its job `Links` collects the facts of every channel, and four jobs publish with them:
+
+| Job | Publishes | To |
+| --- | --- | --- |
+| `Homebrew tap` | The Formula `go-tool` that GoReleaser wrote | `octolab/homebrew-tap`, shown on [brew.octolab.org](https://brew.octolab.org/) |
+| `Changelog` | The announcement of the release, one job per changelog | `octolab/changelog` and `octopot/kamil.samigullin.info` |
+| `Install` | The install script, made from `.goreleaser.yml` at the tag | `octolab/install`, served by [install.octolab.org](https://install.octolab.org/) |
+| `Vanity` | The card and the import path of the module | `octolab/vanity`, served by [go.octolab.org](https://go.octolab.org/) |
+
+To publish your own project there:
+
+1. Connect the project with the hub skills of the Hugs plugin. They write the regions between the `# hub:` markers of `ci.yml` and `cd.hub.yml` with your names.
+2. Drop the condition `github.repository == 'octomation/go-tool'` from the job `hub` and from the step `Keep the Formula for the brew job` in `cd.yml`, and from the job `hub-check` in `ci.yml`. Edit the rows of the job `changelog` in `cd.hub.yml` by hand.
+3. The repository needs the secrets `OCTOLAB_RELEASER_CLIENT_ID` and `OCTOLAB_RELEASER_KEY` of the GitHub App that writes to the hubs.
+4. Ask the owners of the hubs to admit the repository. The first refused publication prints the command they need.
+
+[AGENTS.md](https://github.com/octomation/go-tool/blob/main/AGENTS.md) holds the rules of each hub: what the card is built from, what to check before a tag, what a refusal means.
+
+## Prereleases and runs by hand
+
+| Start | Result |
+| --- | --- |
+| A stable tag, `vX.Y.Z` | The release with its note, then the hubs. |
+| A tag with a hyphen, such as `v0.2.0-rc1` | No note is needed. A prerelease titled by the tag, never marked Latest. The hubs are skipped. |
+| **Continuous delivery** by hand on a branch | A snapshot build. Nothing is published. |
+| **Continuous delivery** by hand on a `v*` tag | The release of that tag. |
+
+```sh
+gh workflow run cd.yml --ref my-branch
+```
+
+A snapshot is the way to try `.goreleaser.yml` without a tag.
+
+## Rerun
+
+| Situation | Do |
+| --- | --- |
+| A job of the release run failed | `gh run rerun <run-id> --failed` |
+| One job has to run again | Find its `databaseId` with `gh run view <run-id> --json jobs`, then `gh run rerun --job <job-id>` |
+| The job `Homebrew tap` failed | Rerun it within 30 days: the Formula is the artifact `homebrew` of the release run. The monthly cleanup deletes runs older than 7 days with their artifacts. |
+| A card needs new facts without a release | Run **Hubs** by hand with the tag. An empty tag means the latest stable release. |
+| A run by hand released an older tag | It took the mark Latest. Run the newest stable tag the same way to move it back. |
+
+```sh
+gh workflow run cd.hub.yml -f tag=v1.1.0
+```
+
+An announcement in a changelog is written once: a rerun leaves it as it is.
+
+<Callout type="agent">Prepare the note, run the checks and report. Create and push the tag only when the maintainer asks for it: the tag must be signed with a key that GitHub verifies.</Callout>
+
+<Cards>
+  <Card title="Distribution" href="/docs/distribution/">What the archives hold and how users install them.</Card>
+  <Card title="Upkeep" href="/docs/upkeep/">What runs between the releases.</Card>
+</Cards>

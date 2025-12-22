@@ -1,0 +1,119 @@
+---
+title: What's in the box
+description: A map of the repository, with the example you replace on one side and the infrastructure you keep on the other.
+---
+
+Two kinds of files come with the template. The example shows what a project can do: replace it with your own code and texts. The infrastructure builds, checks, documents and releases whatever replaces it: keep it.
+
+## The map
+
+```text
+.
+├── main.go                   entry point: root command, version, panic recovery
+├── main_test.go
+├── internal/
+│   ├── command/
+│   │   ├── root.go           the root command, tool
+│   │   └── demo/             the commands stdout, stderr and panic
+│   ├── config/features.go    the features that tool version lists
+│   └── deps_test.go          keeps the mockgen model package in go.mod
+├── go.mod, go.sum            module go.octolab.org/template/tool, go 1.26.0
+├── tools/                    a module that pins the tools
+├── Makefile                  the targets
+├── Taskfile                  the tasks, their code is in bin/lib/
+├── bin/
+│   ├── activate              puts the pinned tools on PATH
+│   └── lib/                  the Taskfile commands and the Git hooks
+├── .golangci.yml             the linters
+├── .goreleaser.yml           the builds, the archives, the Formula
+├── docs/                     the site: content, release notes, pictures
+├── .github/
+│   ├── workflows/            11 workflows and a README that describes them
+│   ├── actions/notify/       the Slack notification
+│   ├── scripts/              pages.mjs and tool-pins-check.mjs
+│   ├── dependabot.yml        weekly grouped updates
+│   ├── settings.json         what GitHub Pages must look like
+│   ├── settings.yml          repository settings and labels
+│   └── self-control.md       open checks
+├── AGENTS.md                 the rules for coding agents
+├── README.md
+└── LICENSE
+```
+
+## The example to replace
+
+| Path | What it shows | Replace it with |
+| --- | --- | --- |
+| `internal/command/root.go` | The root Cobra command `tool` with its `Use`, `Short` and `Long`. | Your command name and texts. |
+| `internal/command/demo/` | Three commands: `stdout`, `stderr` and `panic`. | Your commands, see [The example CLI](/docs/commands/). |
+| `internal/config/features.go` | The feature list that `tool version` prints. | Your features. |
+| `main_test.go`, `internal/command/root_test.go` | Tests of the entry point and of the root command. | Tests that follow your code. |
+| `README.md` | The README of the template. | Yours. Open it with `# Name` and a paragraph: the hubs read both. |
+| `docs/content/` | The pages of the template's site, this documentation and the release notes `v1.0.0.md` and `v1.1.0.md` included. | Your pages and your notes. |
+| `docs/public/thumb.png`, `docs/public/icon.svg` | The picture and the mark of the template. | A PNG of 2400×1260 or 1200×630, at most 2 MiB, and a square SVG, at most 64 KiB. |
+| `LICENSE` | The MIT license with the copyright of OctoLab. | Your license. |
+| `.github/issues/`, `.github/roadmap/`, `.github/reviews/` | The backlog and the review reports of the template itself. | Nothing: remove them. |
+| `.github/self-control.md` | The open checks of the template. | Your own list, or an empty one. |
+
+`main.go` is wiring, not an example: it builds the root command, adds the `version` command, recovers a panic and sets the exit code. It changes only when the wiring does.
+
+## Names to change
+
+`./Taskfile init` rewrites the module path in `go.mod` and in the Go files. These places name the template too, and `init` leaves them alone:
+
+| File | What names the template |
+| --- | --- |
+| `.goreleaser.yml` | `project_name`, the build `id` and `binary` (`tool`), the archive ids, and in `brews` the Formula `name` (`go-tool`), `description`, `homepage`, `repository`, `install` and `test`. |
+| `internal/command/root.go` | `Use: "tool"`, `Short` and `Long`. |
+| `.github/settings.json` | `pages.cname` is `go-tool.octolab.org`. |
+| `.github/workflows/cd.yml` | `notes-url` of the step `Check the release note` points to `https://go-tool.octolab.org/changelog/{tag}/`. |
+| `.github/workflows/ci.yml`, `cd.yml`, `cd.hub.yml` | The hub jobs name the hubs of OctoLab and run only when the repository is `octomation/go-tool`. See [Releasing](/docs/release/). |
+| `README.md` | The title, the badges, the install commands. |
+| `AGENTS.md` | The first paragraph names the module. |
+| `Makefile`, `bin/activate` | `GOPRIVATE` is `go.octolab.org`. Set the hosts of your own private modules. |
+
+Find what is left:
+
+```sh
+grep -rnw --exclude-dir=.git --exclude-dir=node_modules -e 'go-tool' -e 'template/tool' .
+```
+
+## Infrastructure to keep
+
+| Path | Role |
+| --- | --- |
+| `Makefile` | Targets for setup, checks, builds and tools. It comes from [octomation/makefiles](https://github.com/octomation/makefiles). |
+| `Taskfile`, `bin/lib/` | Bash tasks: `init`, `refresh`, `docs`, `tools`. The Git hooks are in `bin/lib/git/hooks/`. |
+| `bin/activate` | Puts the pinned tools on the `PATH` of the current shell. |
+| `tools/` | The module `tools`: its `go.mod` pins golangci-lint, goimports, govulncheck and mockgen with the `tool` directive. |
+| `.golangci.yml` | The standard linters plus `bodyclose`, `exhaustive`, `gocritic` and `noctx`. |
+| `.goreleaser.yml` | What a release builds. Keep the structure, change the names. |
+| `docs/` | The documentation site, built with Nextra. Pages are in `docs/content/`, static files in `docs/public/`. |
+| `.github/workflows/` | CI, releases, the site, the tools check, the doctor and the cleanups. [The README](https://github.com/octomation/go-tool/blob/main/.github/workflows/README.md) describes each. |
+| `.github/actions/notify/` | A composite action that posts the result of a workflow to Slack when `SLACK_WEBHOOK` is set. |
+| `.github/scripts/` | `pages.mjs` checks GitHub Pages and the live site, `tool-pins-check.mjs` checks the pinned versions. Both need only Node.js. |
+| `.github/dependabot.yml` | Weekly grouped updates of actions, Go modules, the site and the tools. |
+| `.github/settings.json` | The Pages settings the doctor expects. |
+| `.github/settings.yml` | Repository settings and labels for the Settings app, which is optional. |
+| `internal/deps_test.go` | A blank import of `go.uber.org/mock/mockgen/model`, so that `go generate` with mockgen works. |
+| `.gitattributes` | Keeps the infrastructure and the tests out of `git archive` and sets LF line endings for Go files. |
+| `.env.example` | Names `GITHUB_TOKEN`, which the Taskfile command `gh` reads from `.env`. |
+| `AGENTS.md` | The rules for coding agents and the blocks of the hubs. See [For agents](/docs/agents/). |
+
+## Generated and ignored
+
+Git ignores what the tools produce:
+
+| Path | Made by |
+| --- | --- |
+| `bin/<os>/<arch>/` | `make tools` and `make install`. |
+| `dist/` | GoReleaser. |
+| `c.out` | `make test-with-coverage`. |
+| `docs/node_modules/`, `docs/.next/`, `docs/dist/` | The site build. |
+| `.env` | Your tokens. |
+| `.agents`, `.claude`, `.codex`, `.mcp.json` | Coding agents. |
+
+<Cards>
+  <Card title="Daily workflow" href="/docs/workflow/">The targets and tasks you run every day.</Card>
+  <Card title="The example CLI" href="/docs/commands/">How the commands are built and how to add one.</Card>
+</Cards>
