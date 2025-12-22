@@ -1,0 +1,208 @@
+/* The scene of the tool: a terminal with the example binary. */
+
+.term {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: oklch(0.085 0.012 var(--hue) / 0.82);
+  backdrop-filter: blur(18px);
+  font-family: var(--font-mono);
+  cursor: text;
+}
+
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 42px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-4);
+}
+
+.term-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.term-dots i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--line-strong);
+}
+
+.term-dots i:first-child {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+.term-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-3);
+}
+
+.term-hint {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.term-screen {
+  height: clamp(300px, 46vh, 430px);
+  padding: 16px 18px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 0.8rem;
+  line-height: 1.62;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.term-entry + .term-entry,
+.term-entry + .term-line {
+  margin-top: 14px;
+}
+
+.term-entry {
+  animation: term-in 0.45s var(--ease-out) both;
+}
+
+@keyframes term-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+.term-in {
+  color: var(--ink);
+}
+
+.term-in span,
+.term-line label {
+  color: var(--accent);
+  user-select: none;
+}
+
+.term-screen pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+}
+
+.term-screen pre[data-kind='err'] {
+  color: oklch(0.78 0.15 30);
+}
+
+/* a remark of the page, not a line the binary prints */
+.term-screen pre[data-kind='note'] {
+  margin-top: 6px;
+  padding-left: 12px;
+  border-left: 1px solid var(--accent-line);
+  color: var(--ink-4);
+  font-family: var(--font-text);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.term-code {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 1px 8px;
+  border: 1px solid oklch(0.78 0.15 30 / 0.4);
+  color: oklch(0.78 0.15 30);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.term-line {
+  display: flex;
+  gap: 1ch;
+}
+
+.term-line input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  color: var(--ink);
+  caret-color: var(--accent);
+  caret-shape: block;
+}
+
+.term-line input::placeholder {
+  color: var(--ink-4);
+}
+
+.term-keys {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px 16px;
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--line);
+  cursor: default;
+}
+
+.term-keys p {
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+}
+
+.term-keys div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.term-keys button {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  color: var(--ink-2);
+  font-size: 0.74rem;
+  white-space: nowrap;
+  transition:
+    color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    background 0.2s var(--ease);
+}
+
+.term-keys button:hover:not(:disabled) {
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.term-keys button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .term-screen {
+    height: 320px;
+    font-size: 0.74rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-entry {
+    animation: none;
+  }
+}
