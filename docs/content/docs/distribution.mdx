@@ -38,13 +38,13 @@ builds:
 
 ## The archives
 
-The release v1.1.0 of the template holds these files:
+The release v1.2.0 of the template holds these files:
 
 ```text
-tool_1.1.0_darwin-amd64.tar.gz
-tool_1.1.0_darwin-arm64.tar.gz
-tool_1.1.0_linux-amd64.tar.gz
-tool_1.1.0_linux-arm64.tar.gz
+tool_1.2.0_darwin-amd64.tar.gz
+tool_1.2.0_darwin-arm64.tar.gz
+tool_1.2.0_linux-amd64.tar.gz
+tool_1.2.0_linux-arm64.tar.gz
 checksums.txt
 ```
 
@@ -96,7 +96,7 @@ go install go.octolab.org/template/tool@latest
 It builds the binary `tool` from source and puts it into `GOBIN`, or into `GOPATH/bin` when `GOBIN` is not set. It needs Go 1.26 or newer. No linker flags are set, so `tool version` prints `dev`. A tag pins the version:
 
 ```sh
-go install go.octolab.org/template/tool@v1.1.0
+go install go.octolab.org/template/tool@v1.2.0
 ```
 
 `go.octolab.org/template/tool` is a vanity import path: [go.octolab.org](https://go.octolab.org/) serves it, and the job `Vanity` of **Hubs** publishes the card of the module there.

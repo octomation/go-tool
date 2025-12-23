@@ -23,7 +23,7 @@ What changed, for the people who use the tool.
 - The first heading is `# vX.Y.Z — Slogan.`, with a slogan of at most 48 characters. It becomes the title of the GitHub release, and the rest of the note becomes its body.
 - The front matter is optional. A `title` must equal the heading.
 - The site finds the note by its file name: the releases page lists every `vX.Y.Z.md` of the folder, newest first, and nothing else has to be edited.
-- Remove the notes of the template, `v1.0.0.md` and `v1.1.0.md`, before your first release.
+- Remove the notes of the template, `v1.0.0.md`, `v1.1.0.md` and `v1.2.0.md`, before your first release.
 
 ### Check it
 
@@ -125,7 +125,7 @@ A snapshot is the way to try `.goreleaser.yml` without a tag.
 | A run by hand released an older tag | It took the mark Latest. Run the newest stable tag the same way to move it back. |
 
 ```sh
-gh workflow run cd.hub.yml -f tag=v1.1.0
+gh workflow run cd.hub.yml -f tag=v1.2.0
 ```
 
 An announcement in a changelog is written once: a rerun leaves it as it is.

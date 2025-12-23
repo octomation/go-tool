@@ -127,8 +127,8 @@ LDFLAGS ?= -ldflags "-s -w -X main.version=$(RELEASE) -X main.commit=$(COMMIT) -
 | Build | version | build date | git hash |
 | --- | --- | --- | --- |
 | `go run .`, `go build`, `go install <module>@<version>` | `dev` | `unknown` | `unknown` |
-| `make install`, `make go-build` | The latest tag that `git describe --tags` finds, such as `v1.1.0` | UTC time, such as `2026-12-18T11:26:13UTC` | The short commit |
-| A release built by GoReleaser | The tag without `v`, such as `1.1.0` | The time of the build in RFC 3339 | The full commit |
+| `make install`, `make go-build` | The latest tag that `git describe --tags` finds, such as `v1.2.0` | UTC time, such as `2026-12-18T11:26:13UTC` | The short commit |
+| A release built by GoReleaser | The tag without `v`, such as `1.2.0` | The time of the build in RFC 3339 | The full commit |
 
 Before the first tag `git describe --tags` finds nothing, so a `make install` build prints an empty version.
 
