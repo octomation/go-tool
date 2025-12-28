@@ -93,6 +93,7 @@ Every workflow starts with `contents: read` and nothing else. A job that needs m
 | Job | Asks for | To |
 | --- | --- | --- |
 | `Releasing` in `cd.yml` | `contents: write` | Create the GitHub release. |
+| `Site` in `cd.yml` | `actions: write` | Run Documentation delivery after a release. |
 | `Building` in `cd.docs.yml` | `pages: read` | Read the address of the site. |
 | `Deploying` in `cd.docs.yml` | `pages: write`, `id-token: write` | Deploy to GitHub Pages. |
 | `Diagnosing` in `doctor.yml` | `pages: read` | Read the Pages settings. |

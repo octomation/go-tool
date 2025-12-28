@@ -77,6 +77,8 @@ checksums.txt
 
 Tags release one after the other. If you push a third tag while one release runs and another waits, GitHub cancels the waiting one: release its tag with a run by hand.
 
+When `Releasing` is green, the job `Site` runs **Documentation delivery** on `main`, so the site names the new release in its commands, its feed and its sitemap. It runs in a repository made from the template too.
+
 <Callout type="warning">In a repository made from the template the release ends here. The job `hub` runs only when the repository is `octomation/go-tool`, so your tag publishes the GitHub release and nothing goes to the hubs.</Callout>
 
 ## The hubs
