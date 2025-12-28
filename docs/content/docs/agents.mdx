@@ -1,9 +1,20 @@
 ---
 title: For agents
 description: How a coding agent works in a repository made from the template, with AGENTS.md and its blocks, the order of the first steps, and the rules to keep.
+stop_if:
+  - condition: The next step is `gh repo create`, and the person has not named the owner, the name and the visibility.
+    action: Stop and ask. Do not choose `--public` for them.
+  - condition: A step needs the Pages settings of the repository, a secret such as `OCTOLAB_RELEASER_KEY`, or the admission of the repository to a hub.
+    action: Stop before the step. Name it in your report, because a person does it.
+  - condition: The next step is to create or push the release tag, and the person has not asked for it.
+    action: Stop. Prepare the note and the checks, and leave the tag to the maintainer.
+  - condition: A command would start a cleanup workflow.
+    action: Do not start it. The cleanups delete caches and workflow runs, and close issues and pull requests.
+  - condition: A change falls inside a hub block of `AGENTS.md` or between `# hub:` markers of a workflow.
+    action: Leave the block as it is. Write your change outside it.
 ---
 
-A coding agent works here as an engineer does, with one file to read first: `AGENTS.md` at the root of the repository.
+A coding agent works here as an engineer does, with one file to read first: <RepoFile path="AGENTS.md" /> at the root of the repository.
 
 ## What AGENTS.md holds
 
@@ -92,6 +103,12 @@ make git-check
 ```
 
 </Steps>
+
+## When to stop
+
+These rules say when an agent stops and what it does instead. The record of this page, `index.json`, carries the same rules as `stop_if`.
+
+<StopIf rules={metadata.stop_if} />
 
 ## Rules to keep
 
