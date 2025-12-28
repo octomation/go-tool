@@ -110,7 +110,8 @@ export const copy = {
   },
 
   // where a release goes after the tag: the channels of Hugs this template itself
-  // ships through, with the commands their pages give
+  // ships through, with the commands their pages give; vX.Y.Z in a command is the
+  // latest release
   reach: {
     eyebrow: 'Distribution',
     title: 'You build.\nHugs distributes.',
@@ -119,11 +120,11 @@ export const copy = {
     home: 'https://hugs.octolab.net/go-tool/',
     connect: '/docs/release/#the-hubs',
     how: 'How to connect yours',
-    note: 'These are the live pages of this template. In a repository made from it the workflow cd.hub.yml stays off until you connect it, and Hugs is not open to other makers yet: the owners of its hubs admit a repository.',
+    note: 'The install script runs in sh: read it first. Homebrew installs the current Formula and pins no version: for an exact release, use the install script with its version. These are the live pages of this template. In a repository made from it the workflow cd.hub.yml stays off until you connect it, and Hugs is not open to other makers yet: the owners of its hubs admit a repository.',
     channels: [
-      { type: 'install', hue: 155, name: 'Install script', what: 'A script that installs the binary', host: 'install.octolab.org', href: 'https://install.octolab.org/catalog/go-tool/', command: 'curl -sSf https://install.octolab.org/go-tool | sh' },
-      { type: 'brew', hue: 75, name: 'Homebrew', what: 'The Formula GoReleaser wrote', host: 'brew.octolab.org', href: 'https://brew.octolab.org/catalog/go-tool/', command: 'brew install --formula octolab/tap/go-tool' },
-      { type: 'go', hue: 222, name: 'Go modules', what: 'The import path and its page', host: 'go.octolab.org', href: 'https://go.octolab.org/template/tool/', command: 'go install go.octolab.org/template/tool@latest' },
+      { type: 'install', hue: 155, name: 'Install script', what: 'The binary, into ~/.local/bin', host: 'install.octolab.org', href: 'https://install.octolab.org/catalog/go-tool/', command: 'curl -sSf https://install.octolab.org/go-tool | sh -s -- -b ~/.local/bin vX.Y.Z' },
+      { type: 'brew', hue: 75, name: 'Homebrew', what: 'The current Formula, no version pin', host: 'brew.octolab.org', href: 'https://brew.octolab.org/catalog/go-tool/', command: 'brew install --formula octolab/tap/go-tool' },
+      { type: 'go', hue: 222, name: 'Go modules', what: 'The import path and its page', host: 'go.octolab.org', href: 'https://go.octolab.org/template/tool/', command: 'go install go.octolab.org/template/tool@vX.Y.Z' },
       { type: 'changelog', hue: 25, name: 'Changelog', what: 'An announcement of every release', host: 'changelog.octolab.org', href: 'https://changelog.octolab.org/catalog/go-tool/' },
     ],
   },
@@ -147,9 +148,10 @@ export const copy = {
       { name: 'Checks that answer back', text: 'Every push is linted, scanned, tested and built, so an agent learns at once what it broke.' },
       { name: 'Agent skills', soon: true, text: 'Skills that create a project from the template and connect it for you.' },
     ],
-    prompt: 'Create a repository from the template octomation/go-tool and name the module github.com/acme/ship. Read AGENTS.md first. Add a deploy command with tests, run make test lint, and open a pull request.',
+    prompt: 'Create the private repository acme/ship from the template octomation/go-tool and name the module github.com/acme/ship. Read AGENTS.md first. Add a deploy command with tests, run make test lint, and open a pull request.',
     trace: [
-      'gh repo create acme/ship --template octomation/go-tool',
+      'gh repo create acme/ship --template octomation/go-tool --private --clone',
+      'cd ship',
       './Taskfile init github.com/acme/ship',
       'make test lint',
       'pull request opened, CI is running',

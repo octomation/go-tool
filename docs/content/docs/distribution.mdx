@@ -56,6 +56,8 @@ The version in a name is the tag without `v`. Keep one archive layout from relea
 brew install --formula octolab/tap/go-tool
 ```
 
+It installs the release of the current Formula in the tap and pins no version: `brew upgrade` moves to the next release. For an exact release, use the [install script](#install-script) with its version.
+
 GoReleaser writes the Formula from the `brews` section, with the address and the `sha256` of each archive of the release. The Formula:
 
 - installs the binary `tool`,
@@ -69,18 +71,22 @@ The release job keeps `dist/homebrew` as the artifact `homebrew`. The job `Homeb
 
 ## Install script
 
+<Pinned>
+
 ```sh
-curl -sSf https://install.octolab.org/go-tool | sh
+curl -sSf https://install.octolab.org/go-tool | sh -s -- -b ~/.local/bin vX.Y.Z
 ```
 
 ```sh
-wget -qO- https://install.octolab.org/go-tool | sh
+wget -qO- https://install.octolab.org/go-tool | sh -s -- -b ~/.local/bin vX.Y.Z
 ```
 
-The script installs the latest release into `./bin`. Pass `-b` to choose another directory and a tag to pin the version:
+</Pinned>
+
+The script installs the binary `tool` of <Release />, the latest release, into `~/.local/bin`. That directory must be on `PATH` to call `tool` by name. `-b` chooses the directory: without it the script writes into `./bin` of the current directory. The tag after the options picks the release, from v1.0.0 on: without it the script takes the latest. Check the install:
 
 ```sh
-curl -sSf https://install.octolab.org/go-tool | sh -s -- -b ~/.local/bin v1.0.0
+tool version
 ```
 
 The job `Install` of **Hubs** makes the script from `.goreleaser.yml` at the tag and checks every archive against the assets and the checksums file of the published release. Keep `.goreleaser.yml` at `version: 2` and keep `checksums.txt` in the release.
@@ -89,14 +95,18 @@ The job `Install` of **Hubs** makes the script from `.goreleaser.yml` at the tag
 
 ## go install
 
+<Pinned>
+
 ```sh
-go install go.octolab.org/template/tool@latest
+go install go.octolab.org/template/tool@vX.Y.Z
 ```
 
-It builds the binary `tool` from source and puts it into `GOBIN`, or into `GOPATH/bin` when `GOBIN` is not set. It needs Go 1.26 or newer. No linker flags are set, so `tool version` prints `dev`. A tag pins the version:
+</Pinned>
+
+It builds the binary `tool` of <Release /> from source and puts it into `GOBIN`, or into `GOPATH/bin` when `GOBIN` is not set. It needs Go 1.26 or newer. No linker flags are set, so `tool version` prints `dev`. `@latest` takes the newest tag instead:
 
 ```sh
-go install go.octolab.org/template/tool@v1.2.0
+go install go.octolab.org/template/tool@latest
 ```
 
 `go.octolab.org/template/tool` is a vanity import path: [go.octolab.org](https://go.octolab.org/) serves it, and the job `Vanity` of **Hubs** publishes the card of the module there.

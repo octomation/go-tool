@@ -9,20 +9,45 @@ You need Git, Make, Bash 4 or newer and Go 1.26 or newer. The GitHub CLI `gh` is
 
 ### Create the repository
 
-<Tabs items={['Button', 'GitHub CLI']}>
+<Tabs items={['Button', 'GitHub CLI', 'A release']}>
   <Tab>
 
-    Open [github.com/octomation/go-tool/generate](https://github.com/octomation/go-tool/generate), or press **Use this template** on the [repository page](https://github.com/octomation/go-tool). Choose the owner and the name, then create the repository.
+    Open [github.com/octomation/go-tool/generate](https://github.com/octomation/go-tool/generate), or press **Use this template** on the [repository page](https://github.com/octomation/go-tool). Choose the owner, the name and the visibility, then create the repository.
 
   </Tab>
   <Tab>
 
     ```sh
-    gh repo create my-org/my-tool --template octomation/go-tool --public --clone
+    gh repo create my-org/my-tool --template octomation/go-tool --private --clone
     ```
 
   </Tab>
+  <Tab>
+
+    <Pinned>
+
+    ```sh
+    git clone --depth 1 --branch vX.Y.Z https://github.com/octomation/go-tool.git my-tool &&
+      cd ./my-tool &&
+      rm -rf .git &&
+      git init -b main &&
+      git add . &&
+      git commit -m 'Start from go-tool vX.Y.Z' &&
+      gh repo create my-org/my-tool --private --source . --push
+    ```
+
+    </Pinned>
+
+    The commands take the files of the tag <Release />, start a new history and push it to a new repository. They stop at the first one that fails, so a failed clone deletes nothing.
+
+  </Tab>
 </Tabs>
+
+Each way creates a repository on GitHub under the owner you name. The command `gh repo create` creates `my-org/my-tool`, and `--clone` clones it into `my-tool`. `--private` lets in only the people the owner gives access. Others can run `go install` on the module without credentials only from a public repository, and on a free plan GitHub Pages publishes the site only from a public one: pass `--public` instead to have both.
+
+The button and `--template` copy `main`, the default branch of the template, not a release. To start from the latest release, <Release />, use the tab **A release**: it clones the tag and starts a new history. `gonew` is no way to do it: it copies the module as Go downloads it, and that copy leaves out `tools/`, the nested module of the pinned tools with its own `go.mod`.
+
+<Callout type="agent">Ask the person for the owner, the name and the visibility before you run `gh repo create`: it creates a repository on GitHub. Do not choose `--public` for them.</Callout>
 
 The new repository starts with the files of the template in one commit. It has no tags and no releases.
 
@@ -33,7 +58,7 @@ git clone https://github.com/my-org/my-tool.git
 cd my-tool
 ```
 
-With `--clone` the GitHub CLI has cloned it already: only change the directory.
+With `--clone` the GitHub CLI has cloned it already: only change the directory. After the commands of **A release** you are in it already.
 
 ### Rename the module
 
