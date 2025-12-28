@@ -175,27 +175,27 @@ $ brew install --formula octolab/tap/go-tool
 ```
 
 The Formula and its card are on [brew.octolab.org](https://brew.octolab.org/catalog/go-tool/).
+It installs the current Formula and pins no version.
 
 ### Binary
 
 ```bash
-$ curl -sSf https://install.octolab.org/go-tool | sh
+$ curl -sSf https://install.octolab.org/go-tool | sh -s -- -b ~/.local/bin vX.Y.Z
 # or
-$ wget -qO- https://install.octolab.org/go-tool | sh
+$ wget -qO- https://install.octolab.org/go-tool | sh -s -- -b ~/.local/bin vX.Y.Z
 ```
 
-The script installs the latest release into `./bin`. Pass `-b` to choose another directory and a tag to pin the version:
-
-```bash
-$ curl -sSf https://install.octolab.org/go-tool | sh -s -- -b ~/.local/bin v1.0.0
-```
+The script installs the binary of the release `vX.Y.Z` into `~/.local/bin`;
+`vX.Y.Z` is a release from [the release notes](https://go-tool.octolab.org/changelog/).
+Without arguments it installs the latest release into `./bin`. Read the script
+before you pipe it into a shell.
 
 > Don't forget about [security](https://www.idontplaydarts.com/2016/04/detecting-curl-pipe-bash-server-side/).
 
 ### Source
 
 ```bash
-$ go install go.octolab.org/template/tool@latest
+$ go install go.octolab.org/template/tool@vX.Y.Z
 ```
 
 ### Shell completions
