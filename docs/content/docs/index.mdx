@@ -5,6 +5,8 @@ description: Create a repository from the template, rename the module, run the c
 
 You need Git, Make, Bash 4 or newer and Go 1.26 or newer. The GitHub CLI `gh` is optional. Node.js 24 is needed only to build the documentation site, Docker only to run the checks on another Go version.
 
+The template declares its guides in `.github/hugs.json`. Initializing a new module with `./Taskfile init` removes that file. If you rename the module manually, remove it yourself. Leave `series--typical-go` on the template alone.
+
 <Steps>
 
 ### Create the repository
