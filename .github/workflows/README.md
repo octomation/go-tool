@@ -2,12 +2,12 @@
 
 | Workflow | Name | Runs on | Does |
 | --- | --- | --- | --- |
-| [ci](#ci) | Continuous integration | PR and push to main (Go files, `go.mod`, `Makefile`, `Taskfile`, lint config, the cd workflows, `.goreleaser.yml`, `AGENTS.md`, `README.md`, release notes, `docs/public/`), monthly, manual | Lint, tool pins, tests with coverage, the installation, the GoReleaser config check, the checks of the hubs |
+| [ci](#ci) | Continuous integration | PR and push to main (Go files, `go.mod`, `Makefile`, `Taskfile`, lint config, the cd workflows, `.goreleaser.yml`, `AGENTS.md`, `README.md`, release notes, `docs/public/`), manual | Lint, tool pins, tests with coverage, the installation, the GoReleaser config check, the checks of the hubs |
 | [cd](#cd) | Continuous delivery | `v*` tag, manual | Check the note, release with GoReleaser, call the hubs |
 | [hubs](#hubs) | Hubs | called by cd, manual | Link and publish the Formula, the install script and the module to the hubs, announce the release in the changelogs |
-| [docs](#docs) | Documentation delivery | PR and push to main (`docs/`, `Taskfile`, `bin/lib/`, the local actions), monthly, manual, reusable | Build the site; deploy it to Pages from main |
+| [docs](#docs) | Documentation delivery | PR and push to main (`docs/`, `Taskfile`, `bin/lib/`, the local actions), manual, reusable | Build the site; deploy it to Pages from main |
 | [tools](#tools) | Tools validation | PR and push to main (`tools/`, `Makefile`, the workflows, local actions and scripts, `go.mod`, `README.md`, `docs/content/`), monthly, manual | Install the tools module, check generated code, tool pins and tool vulnerabilities |
-| [doctor](#doctor) | Repository doctor | daily, manual | Compare Pages with `.github/settings.json`, check the live site, the tool pins and the hub tokens |
+| [doctor](#doctor) | Repository doctor | daily, manual | Compare Pages with `.github/settings.json`, check the live site, the tool pins, the hub tokens and channel admission |
 | [caches](#caches) | Workflow caches cleanup | monthly, manual | Delete all Actions caches |
 | [warmup](#warmup) | Workflow caches warmup | after caches cleanup, manual | Refill the Go, tools and docs caches |
 | [pulls](#pulls) | Pull request caches cleanup | PR closed, daily, manual | Delete the caches of closed PRs |
@@ -21,7 +21,7 @@ runs cleanup on day 2, so the runs of day 1 stay readable until then.
 flowchart LR
   dev([developer]) -- PR / push main --> ci & docs & tools
   dev -- "git push origin vX.Y.Z" --> cd
-  cron([schedule]) --> ci & docs & tools & doctor & caches & runs & stale & pulls
+  cron([schedule]) --> tools & doctor & caches & runs & stale & pulls
   caches -- completed --> warmup
   dev -- PR closed --> pulls
   cd --> release[(GitHub release)]
@@ -43,10 +43,11 @@ flowchart LR
 - GitHub-hosted Ubuntu runners (`ubuntu-24.04`) supply the runtime the actions need.
 - Go follows the two latest releases: `GO_VERSIONS` in the `Makefile` names
   them, the `go` line of `go.mod` is the older one, tests run on both and on
-  `1.x`, and the other jobs use the newer one, except the jobs of the hubs,
-  which take the version of `go.mod`. `tools/go.mod`, every `setup-go`, the
-  matrices and the examples of `make go-X.Y` in the docs stay on them;
-  `make tool-pins-check` holds them together.
+  `1.x`, and the other jobs use the newer one, except the vanity hub regions,
+  which take `stable` so `vanity-action` can inspect any tag regardless of
+  `go.mod`. `tools/go.mod`, every other `setup-go`, the matrices and the
+  examples of `make go-X.Y` in the docs stay on them; `make tool-pins-check`
+  holds them together.
 - Workflow permissions default to `contents: read`; publishing and maintenance
   jobs request more explicitly.
 - Every workflow except the hubs, doctor and pulls ends with a `notify` job
@@ -104,7 +105,7 @@ flowchart LR
 - Runs on PRs and pushes to main that touch Go code, `go.mod`, `Makefile`,
   `Taskfile`, the lint configuration, the cd workflows, `.goreleaser.yml`, `AGENTS.md`,
   `README.md`, the release notes, `docs/public/` or the workflow itself;
-  monthly; manually.
+  manually.
 - The lint job runs the checks `cd.yml` runs before a release: the source
   compiles, the modules are tidy and free of known vulnerabilities, and
   `go generate` leaves the tree unchanged.
@@ -115,13 +116,10 @@ flowchart LR
 - `release` runs `goreleaser check` of the GoReleaser version `cd.yml`
   uses and accepts exactly one deprecation, `brews`, still the only Formula
   generator.
-- `hub-check` runs `command: check` of every hub action of the repository:
-  the card of the Formula against the tap, the newest release note against
-  the changelog, the installer name against the install hub, the module and
-  its card against the vanity showcase. Its regions belong to the hub skills. It runs
-  in this repository only: the names in the hubs are its own, so a
-  repository made from the template connects its own names with the hub
-  skills and drops the condition.
+- `hub-check` runs `command: check` of every hub action of the repository
+  locally with zero network calls from the event payload (`event-file`): the
+  Homebrew card, the newest release note, the installer config, and the Go
+  module card. Its regions belong to the hub skills.
 - PRs get no notification.
 
 ## cd
@@ -156,9 +154,9 @@ flowchart LR
   GoReleaser writes the Formula `go-tool` with `skip_upload: true`, and the
   `brew` job of the hubs publishes it.
 - The job `hub` calls [cd.hub.yml](cd.hub.yml) with a stable tag, in this
-  repository only, as hub-check of ci does; the note check of `release`
-  runs in every repository, so a repository made from the template takes
-  the title and the body of its releases from its notes too.
+  repository only; the note check of `release` runs in every repository, so a
+  repository made from the template takes the title and the body of its
+  releases from its notes too.
 - The job `hub` is written by the hub skills of the Hugs plugin.
 
 ## hubs
@@ -219,7 +217,7 @@ flowchart LR
 ```
 
 - Runs on PRs and pushes to main that touch `docs/`, `Taskfile`, `bin/lib/`,
-  the local actions or the workflow itself; monthly; manually; as a reusable
+  the local actions or the workflow itself; manually; as a reusable
   workflow.
 - On main, `BASE_PATH` and `SITE_URL` come from the Pages configuration; PR
   builds read them from the Pages API, or use the default Pages address.
@@ -258,7 +256,7 @@ runs the same checks locally, except the tokens.
 
 ```mermaid
 flowchart LR
-  settings[Pages settings vs settings.json] --> smoke[live site over HTTPS] --> pins[tool pins] --> preflight[Releaser credentials] --> tokens[mint the token of each hub]
+  settings[Pages settings vs settings.json] --> smoke[live site over HTTPS] --> pins[tool pins] --> preflight[Releaser credentials] --> tokens[mint the token of each hub] --> admission[verify channel admission]
 ```
 
 - Daily and manual: a Pages domain change triggers no workflow, so a site
@@ -271,8 +269,10 @@ flowchart LR
   address redirects to the domain.
 - Minting a token for `octolab/homebrew-tap`, `octolab/changelog`,
   `octolab/install`, `octolab/vanity` and `octopot/kamil.samigullin.info`
-  proves the App is still installed on each with access; without the
-  secrets it warns and skips them.
+  proves the App is still installed on each with access, and the admission
+  check verifies `PUB_BREW`, `PUB_CHANGELOG`, `PUB_INSTALL` and `PUB_VANITY`
+  for this repository ID (failing on a missing ID or stale `owner/repo`
+  label); without the secrets it warns and skips them.
 
 ## caches
 
